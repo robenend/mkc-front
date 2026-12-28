@@ -6,12 +6,46 @@
     <meta name="theme-color" content="#bf0a30" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <title>Church</title>
+    <!-- Loaded in the background: a slow font server must not keep the page blank. -->
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Hanken+Grotesk:wght@400;500;600;700&family=Open+Sans:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap" /></noscript>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>DZ MKC</title>
+    <!-- Management shows its own outline while loading, not the public animation. -->
+    <script>if (/^\/manage(\/|$)/.test(location.pathname)) document.documentElement.classList.add('no-site-loader');</script>
+    <style>
+      body { margin: 0; }
+      .no-site-loader #site-loader { display: none !important; }
+      /* Page loading animation, also used by src/components/BrandLoader.tsx. Here so it can show before the site's own files arrive. */
+      .brand-loader { animation: brand-loader-in 0.3s ease-out 0.4s both; }
+      .brand-loader-dots { transform-origin: 50px 50px; animation: brand-loader-turn 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+      .brand-loader-dot { animation: brand-loader-gather 2.8s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+      @keyframes brand-loader-in { from { opacity: 0; } }
+      @keyframes brand-loader-turn { 0% { transform: rotate(-90deg); } 42%, 68% { transform: none; } 100% { transform: rotate(90deg); } }
+      /* --x and --y: from the dot's place in the cross to its place on the circle. */
+      @keyframes brand-loader-gather { 0%, 8%, 100% { transform: translate(var(--x), var(--y)); } 42%, 68% { transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .brand-loader, .brand-loader-dots, .brand-loader-dot { animation: none; }
+      }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Replaced as soon as the site starts. -->
+      <div id="site-loader" class="brand-loader" role="status" aria-label="Loading" style="display:flex;min-height:100vh;align-items:center;justify-content:center">
+        <svg viewBox="0 0 100 100" width="112" height="112" style="overflow:visible" aria-hidden="true">
+          <g class="brand-loader-dots">
+            <circle class="brand-loader-dot" cx="50" cy="20" r="7.5" fill="#ec1d3a" style="--x:0.0px;--y:-10.0px" />
+            <circle class="brand-loader-dot" cx="33" cy="37" r="7.5" fill="#e09e1f" style="--x:51.6px;--y:-7.0px" />
+            <circle class="brand-loader-dot" cx="50" cy="37" r="7.5" fill="#ec1d3a" style="--x:34.6px;--y:33.0px" />
+            <circle class="brand-loader-dot" cx="67" cy="37" r="7.5" fill="#002868" style="--x:-17.0px;--y:53.0px" />
+            <circle class="brand-loader-dot" cx="50" cy="54" r="7.5" fill="#ec1d3a" style="--x:-34.6px;--y:16.0px" />
+            <circle class="brand-loader-dot" cx="50" cy="71" r="7.5" fill="#ec1d3a" style="--x:-34.6px;--y:-41.0px" />
+          </g>
+        </svg>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

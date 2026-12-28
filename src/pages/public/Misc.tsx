@@ -1,9 +1,10 @@
+import { SearchSkeleton, TextSkeleton } from '../../components/skeletons';
 import { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Seo } from '../../components/Seo';
 import { SubmissionForm } from '../../components/SubmissionForm';
 import { ArrowIcon, Aurora, ClockIcon, GridLines, PageHero, PhoneIcon, PillButton, Reveal, useDarkHero } from '../../components/modern';
-import { Empty, ErrorState, Loading, Prose } from '../../components/ui';
+import { Empty, ErrorState, Prose } from '../../components/ui';
 import { useApi } from '../../lib/api';
 import { formatDate, serviceTime } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
@@ -116,7 +117,7 @@ export function PrivacyPage() {
       <PageHero eyebrow="Your data" title="Privacy policy" subtitle={privacy?.lastUpdated ? `Last updated ${privacy.lastUpdated}` : undefined} size="sm" />
       <div className="container-page section">
         <div className="mx-auto max-w-3xl">
-          {loading ? <Loading /> : privacy?.policy ? <Prose text={privacy.policy} className="text-lg leading-relaxed [&_p]:text-slate-700" /> : <Empty>The privacy policy is being prepared.</Empty>}
+          {loading ? <TextSkeleton /> : privacy?.policy ? <Prose text={privacy.policy} className="text-lg leading-relaxed [&_p]:text-slate-700" /> : <Empty>The privacy policy is being prepared.</Empty>}
         </div>
       </div>
     </>
@@ -161,7 +162,7 @@ export function SearchPage() {
       <div className="container-page section">
         {!q && <p className="text-stone-600">Type at least two characters to search.</p>}
         {q && q.trim().length < 2 && <p className="text-stone-600">Please type at least two characters.</p>}
-        {loading && <Loading />}
+        {loading && <SearchSkeleton />}
         {error && <ErrorState error={error} onRetry={reload} />}
         {data && groups.length === 0 && (
           <Empty>

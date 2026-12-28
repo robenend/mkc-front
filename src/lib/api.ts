@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api/v1';
+// Optional: lets public pages call the backend directly while signed-in requests go through this site
+// (managed hosting, see hosting/api-proxy.php). Public requests need no cookie.
+const PUBLIC_BASE = (import.meta.env.VITE_PUBLIC_API_URL as string | undefined)?.replace(/\/$/, '') || BASE;
 
 export class ApiError extends Error {
   constructor(
@@ -100,7 +103,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
   const { json, headers, ...rest } = init;
   let res: Response;
   try {
-    res = await fetch(`${BASE}${path}`, {
+    res = await fetch(apiUrl(path), {
     credentials: 'include',
     ...rest,
     headers: {
@@ -166,7 +169,7 @@ export function prefetch(path: string | null | undefined) {
 }
 
 export function apiUrl(path: string) {
-  return `${BASE}${path}`;
+  return `${path.startsWith('/public/') ? PUBLIC_BASE : BASE}${path}`;
 }
 
 export function qs(params: Record<string, string | number | boolean | undefined | null>) {

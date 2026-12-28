@@ -4,7 +4,7 @@ import { DataTable, TableCol, useSortParam } from '../../components/DataTable';
 import { Avatar, Dash, Pill, SearchBox } from './cells';
 import { MIcon } from './ManageLayout';
 import { Toggle } from './fields';
-import { ErrorState, Loading, Pagination, usePageParam } from '../../components/ui';
+import { ErrorState, Pagination, usePageParam } from '../../components/ui';
 import { api, Page, qs, useApi, useLastDefined } from '../../lib/api';
 import { Role, ROLE_LABELS, useAuth } from '../../lib/auth';
 import { formatDateTime } from '../../lib/format';
@@ -12,6 +12,7 @@ import { useT } from '../../lib/i18n';
 import { PageHeader } from './kit';
 import { Select } from '../../components/Select';
 import { FormAlert, SubmitButton, useSubmit, useToast } from '../../components/feedback';
+import { TableSkeleton } from './skeletons';
 
 interface User {
   id: string; email: string; name: string; role: Role; active: boolean; lastLoginAt: string | null; lockedUntil: string | null;
@@ -96,7 +97,7 @@ export default function Users() {
         actions={can('users', 'create') && !editing && <button className="btn-primary" onClick={() => setEditing('new')}><MIcon name="userPlus" size={16} /> {t('Add user')}</button>} />
       {editing && <UserForm key={editing === 'new' ? 'new' : editing.id} user={editing === 'new' ? null : editing} branches={multiBranch ? branches?.items ?? [] : []}
         allowSuper={me?.role === 'SUPER_ADMIN'} onDone={() => { setEditing(null); void reload(); }} onCancel={() => setEditing(null)} />}
-      {loading && !data && <Loading />}
+      {loading && !data && <TableSkeleton columns={4} mark="avatar" search />}
       {error && !data && <ErrorState error={error} onRetry={reload} />}
       {data && (
         <DataTable

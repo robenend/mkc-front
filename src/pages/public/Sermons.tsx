@@ -1,3 +1,5 @@
+import { SermonsSkeleton } from '../../components/skeletons';
+import { BrandLoader } from '../../components/BrandLoader';
 import { FormEvent, ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { SermonCard, SermonSummary, sermonThumb, speakerLine } from '../../components/cards';
@@ -5,7 +7,7 @@ import { ArrowIcon, NeighbourLinks, PageHero, Placeholder, PlayIcon, Reveal, Sec
 import { Select } from '../../components/Select';
 import { Seo } from '../../components/Seo';
 import { VideoPlayer } from '../../components/VideoPlayer';
-import { Empty, ErrorState, Img, Loading, Pagination, Prose } from '../../components/ui';
+import { Empty, ErrorState, Img, Pagination, Prose } from '../../components/ui';
 import { Page, qs, useApi } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { safeHref } from '../../lib/safeUrl';
@@ -97,7 +99,7 @@ export function SermonsPage() {
       </div>
 
       <div className="container-page pt-14 pb-16 sm:pt-16 sm:pb-24">
-        {loading && <Loading />}
+        {loading && <SermonsSkeleton lead={page === 1 && !filtered} />}
         {error && <ErrorState error={error} onRetry={reload} />}
         {data && data.items.length === 0 && (
           <Empty>
@@ -168,7 +170,7 @@ function SermonSidebar({ s }: { s: SermonDetail }) {
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
               {sp.photoUrl
                 ? <Img src={sp.photoUrl} alt={sp.name} className="h-full w-full object-cover" />
-                : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-700 to-ink-950 font-display text-xl font-semibold text-white/85">{sp.name.split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('')}</div>}
+                : <Placeholder letter={sp.name} person />}
             </div>
             <div className="min-w-0">
               <p className="font-display text-lg leading-tight font-semibold text-ink-950">{sp.name}</p>
@@ -221,7 +223,7 @@ const neighbour = (x?: SermonSummary | null) => (x ? { to: `/sermons/${x.slug}`,
 export function SermonPage() {
   const { slug } = useParams();
   const { data: s, error, loading, reload } = useApi<SermonDetail>(`/public/sermons/${slug}`);
-  if (loading) return <div className="container-page"><Loading /></div>;
+  if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !s) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const video = parseVideo(s.videoUrl);
   const hasMedia = !!video || !!s.imageUrl;

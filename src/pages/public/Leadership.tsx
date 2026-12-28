@@ -1,14 +1,14 @@
+import { BannerSkeleton, PeopleSkeleton } from '../../components/skeletons';
 import { Link } from 'react-router';
 import { PersonCard, StaffSummary } from '../../components/cards';
 import { ArrowIcon, Aurora, MailIcon, PageHero, PhoneIcon, Placeholder, QUOTE, Reveal, SectionLabel } from '../../components/modern';
 import { Seo } from '../../components/Seo';
-import { Empty, ErrorState, Img, Loading, Pagination, Prose, usePageParam } from '../../components/ui';
+import { Empty, ErrorState, Img, Pagination, Prose, usePageParam } from '../../components/ui';
 import { Page, qs, useApi } from '../../lib/api';
 import { useSite } from '../../lib/site';
 
 /** The first person in the sort order (usually the senior pastor), shown large. */
 function LeadPerson({ s, message }: { s: StaffSummary; message?: string | null }) {
-  const initials = s.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase();
   return (
     <Reveal className="grid items-center gap-8 rounded-[2rem] border border-slate-200 bg-white p-4 sm:p-5 lg:grid-cols-12 lg:gap-12">
       <div className="relative aspect-[4/3] overflow-hidden rounded-[1.5rem] lg:col-span-5 lg:aspect-[5/4]">
@@ -16,8 +16,7 @@ function LeadPerson({ s, message }: { s: StaffSummary; message?: string | null }
           <Img src={s.photoUrl} alt={s.photoAlt ?? s.name} className="absolute inset-0 h-full w-full object-cover" eager />
         ) : (
           <>
-            <Placeholder letter={s.name} big />
-            <span className="absolute inset-0 flex items-center justify-center font-display text-7xl font-semibold tracking-tight text-white/85" aria-hidden>{initials}</span>
+            <Placeholder letter={s.name} big person />
           </>
         )}
       </div>
@@ -78,10 +77,11 @@ export default function Leadership() {
             {data.total} {data.total === 1 ? 'person' : 'people'} serving
           </p>
         )}
+        {loading && <BannerSkeleton widths={['w-48']} className="mt-8 h-[2.625rem]" />}
       </PageHero>
 
       <div className="container-page section space-y-16 sm:space-y-20">
-        {loading && <Loading />}
+        {loading && <PeopleSkeleton lead={page === 1} />}
         {error && <ErrorState error={error} onRetry={reload} />}
         {data && data.items.length === 0 && <Empty>Leadership profiles will appear here soon.</Empty>}
         {featureFirst && <LeadPerson s={lead} message={message} />}

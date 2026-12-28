@@ -1,9 +1,10 @@
+import { BrandLoader } from '../../components/BrandLoader';
 import { serviceTime } from '../../lib/format';
 import { Link } from 'react-router';
 import { StaffRow, StaffSummary } from '../../components/cards';
 import { ArrowIcon, Aurora, ClockIcon, PageHero, PinIcon, QUOTE, Reveal, SectionLabel, Star } from '../../components/modern';
 import { Seo } from '../../components/Seo';
-import { Img, Loading, Prose } from '../../components/ui';
+import { ErrorState, Img, Prose } from '../../components/ui';
 import { Page, useApi } from '../../lib/api';
 import { useSite } from '../../lib/site';
 
@@ -21,9 +22,10 @@ function Heading({ n, label, title, children }: { n: string; label: string; titl
 }
 
 export default function About() {
-  const { settings, loading } = useSite();
+  const { settings, loading, error, reload } = useSite();
   const { data: staff } = useApi<Page<StaffSummary>>('/public/staff?pageSize=4');
-  if (loading || !settings) return <div className="container-page"><Loading /></div>;
+  if (error && !settings) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
+  if (loading || !settings) return <div className="container-page"><BrandLoader /></div>;
   const org = settings.organization;
   const home = settings.homepage;
   const stats = home.stats ?? [];

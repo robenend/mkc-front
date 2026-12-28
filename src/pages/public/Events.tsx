@@ -1,9 +1,11 @@
+import { EventsSkeleton, NextEventSkeleton } from '../../components/skeletons';
+import { BrandLoader } from '../../components/BrandLoader';
 import { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { EventCard, EventRow, EventSummary } from '../../components/cards';
 import { ArrowIcon, ClockIcon, FilterPills, MailIcon, PageHero, PhoneIcon, PinIcon, Placeholder, Reveal, SectionHead, ShareButtons } from '../../components/modern';
 import { Seo } from '../../components/Seo';
-import { Empty, ErrorState, Img, Loading, Pagination, Prose } from '../../components/ui';
+import { Empty, ErrorState, Img, Pagination, Prose } from '../../components/ui';
 import { Page, qs, useApi } from '../../lib/api';
 import { downloadIcs, googleCalendarUrl, mapsUrl } from '../../lib/calendar';
 import { formatClock, formatDateTime, serviceTime } from '../../lib/format';
@@ -94,6 +96,7 @@ export function EventsPage() {
   const { data, error, loading, reload } = useApi<Page<EventSummary>>(`/public/events${qs({ when, page })}`);
   const items = data?.items ?? [];
   const featured = when === 'upcoming' && page === 1 && items[0] && !items[0].cancelled ? items[0] : null;
+  const featureLoading = loading && when === 'upcoming' && page === 1;
   const list = featured ? items.slice(1) : items;
   // Group the rows under month headings.
   const groups: { month: string; events: EventSummary[] }[] = [];
@@ -107,7 +110,7 @@ export function EventsPage() {
     <>
       <Seo title="Events" description="Upcoming services, gatherings and events." />
       <PageHero
-        overlap={!!featured}
+        overlap={!!featured || featureLoading}
         crumbs={[{ to: '/', label: 'Home' }, { label: 'Events' }]}
         title="What's happening"
         subtitle="Gatherings, conferences and community events. Come along and bring a friend."
@@ -118,10 +121,11 @@ export function EventsPage() {
         </div>
       </PageHero>
 
+      {featureLoading && <div className="container-page relative z-10 -mt-24 sm:-mt-28"><NextEventSkeleton /></div>}
       {featured && <div className="container-page relative z-10 -mt-24 sm:-mt-28"><NextEvent e={featured} /></div>}
 
-      <div className={`container-page pb-16 sm:pb-24 ${featured ? 'pt-16 sm:pt-20' : 'pt-16 sm:pt-24'}`}>
-        {loading && <Loading />}
+      <div className={`container-page pb-16 sm:pb-24 ${featured || featureLoading ? 'pt-16 sm:pt-20' : 'pt-16 sm:pt-24'}`}>
+        {loading && <EventsSkeleton />}
         {error && <ErrorState error={error} onRetry={reload} />}
         {data?.items.length === 0 && <Empty>{when === 'past' ? 'No past events yet.' : 'No upcoming events are scheduled right now. Our regular gatherings are below.'}</Empty>}
         {groups.length > 0 && (
@@ -172,7 +176,7 @@ function Detail({ icon, label, children }: { icon: ReactNode; label: string; chi
 export function EventPage() {
   const { slug } = useParams();
   const { data: e, error, loading, reload } = useApi<EventDetail>(`/public/events/${slug}`);
-  if (loading) return <div className="container-page"><Loading /></div>;
+  if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !e) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const register = safeHref(e.registrationUrl);
   const d = new Date(e.startsAt);

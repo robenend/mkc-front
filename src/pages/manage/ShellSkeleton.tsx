@@ -1,5 +1,6 @@
-import { Loading } from '../../components/ui';
+import { useLocation } from 'react-router';
 import { DEFAULT_LOGO_LIGHT, useSite } from '../../lib/site';
+import { isRecordPage, RouteSkeleton } from './skeletons';
 
 /**
  * Placeholder of the management layout (sidebar, top bar, page outline), shown while the management code
@@ -28,7 +29,7 @@ export function ShellSkeleton() {
       </aside>
       <div className="workspace lg:pr-3 lg:pl-[18.5rem]">
         <div className="p-3 lg:px-0"><div className="h-14 rounded-2xl bg-white ring-1 ring-slate-900/[0.05]" /></div>
-        <div className="min-h-[calc(100vh-5.75rem)] rounded-t-2xl bg-white ring-1 ring-slate-900/[0.05] lg:mb-3 lg:rounded-2xl">
+        <div className="flex min-h-[calc(100vh-5.75rem)] flex-col rounded-t-2xl bg-white ring-1 ring-slate-900/[0.05] lg:mb-3 lg:rounded-2xl">
           <PageSkeleton />
         </div>
       </div>
@@ -36,11 +37,12 @@ export function ShellSkeleton() {
   );
 }
 
-/** Outline of a typical management page inside the page padding. */
-export function PageSkeleton() {
+/** Outline of the page at this address, with the padding ManageShell gives it. */
+function PageSkeleton() {
+  const { pathname } = useLocation();
   return (
-    <div className="mx-auto w-full max-w-[1680px] px-4 py-6 sm:px-8 sm:py-8 xl:px-10">
-      <Loading />
+    <div className={`w-full min-w-0 ${isRecordPage(pathname) ? 'one-card' : 'mx-auto max-w-[1680px] px-4 py-6 sm:px-8 sm:py-8 xl:px-10'}`}>
+      <RouteSkeleton pathname={pathname} />
     </div>
   );
 }

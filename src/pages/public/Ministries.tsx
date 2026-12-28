@@ -1,8 +1,10 @@
+import { MinistriesSkeleton } from '../../components/skeletons';
+import { BrandLoader } from '../../components/BrandLoader';
 import { Link, useParams } from 'react-router';
 import { EventCard, EventSummary, MinistrySummary, NewsCard, NewsSummary, SermonCard, SermonSummary, StaffRow, StaffSummary } from '../../components/cards';
 import { ArrowIcon, Aurora, ClockIcon, MailIcon, PageHero, Placeholder, QUOTE, Reveal, SectionHead, SectionLabel } from '../../components/modern';
 import { Seo } from '../../components/Seo';
-import { Empty, ErrorState, Img, Loading, Pagination, Prose, usePageParam } from '../../components/ui';
+import { Empty, ErrorState, Img, Pagination, Prose, usePageParam } from '../../components/ui';
 import { Page, qs, useApi } from '../../lib/api';
 
 /* ── Listing ──────────────────────────────────────────────────────────────────────────────── */
@@ -87,7 +89,7 @@ export function MinistriesPage() {
             </p>
           </Reveal>
         )}
-        {loading && <Loading />}
+        {loading && <MinistriesSkeleton />}
         {error && <ErrorState error={error} onRetry={reload} />}
         {data?.items.length === 0 && <Empty>Ministries will be listed here soon.</Empty>}
         <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 xl:grid-cols-3">
@@ -257,7 +259,7 @@ function PrevNext({ prev, next }: { prev?: MinistrySummary | null; next?: Minist
 export function MinistryPage() {
   const { slug } = useParams();
   const { data, error, loading, reload } = useApi<MinistryDetail>(`/public/ministries/${slug}`);
-  if (loading) return <div className="container-page"><Loading /></div>;
+  if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !data) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const { ministry: m } = data;
   const focus = (m.focusAreas ?? []).filter((f) => f?.title);

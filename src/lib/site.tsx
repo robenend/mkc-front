@@ -37,10 +37,10 @@ export interface SocialLink { platform: SocialPlatform; href: string; label?: st
 export const DEFAULT_LOGO = '/brand/mkc-logo.png';
 export const DEFAULT_LOGO_LIGHT = '/brand/mkc-logo-light.png';
 
-const SiteContext = createContext<{ settings?: SiteSettings; loading: boolean; error?: Error }>({ loading: true });
+const SiteContext = createContext<{ settings?: SiteSettings; loading: boolean; error?: Error; reload?: () => void }>({ loading: true });
 
 export function SiteProvider({ children }: { children: ReactNode }) {
-  const { data, loading, error } = useApi<{ settings: SiteSettings }>('/public/site');
+  const { data, loading, error, reload } = useApi<{ settings: SiteSettings }>('/public/site');
   const { lang, setLang } = useI18n();
   const loc = data?.settings.localization;
   // Start in the church's default language, and leave a language the church no longer offers.
@@ -68,7 +68,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     root.setProperty('--color-ink-800', `color-mix(in oklab, ${secondary} 88%, white)`);
     root.setProperty('--color-ink-700', `color-mix(in oklab, ${secondary} 75%, white)`);
   }, [secondary]);
-  return <SiteContext.Provider value={{ settings: data?.settings, loading, error }}>{children}</SiteContext.Provider>;
+  return <SiteContext.Provider value={{ settings: data?.settings, loading, error, reload }}>{children}</SiteContext.Provider>;
 }
 
 export const useSite = () => useContext(SiteContext);

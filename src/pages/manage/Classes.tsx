@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { ErrorState, Loading } from '../../components/ui';
+import { ErrorState } from '../../components/ui';
 import { FormAlert, Spinner, SubmitButton, useAction, useToast } from '../../components/feedback';
 import { Select } from '../../components/Select';
 import { api, ApiError, qs, useApi } from '../../lib/api';
@@ -13,6 +13,7 @@ import { MIcon } from './ManageLayout';
 import { TelegramLinkCard } from './People';
 import { PERSON_STAGES } from './resources';
 import { EmptyState, PageHeader, Tabs } from './kit';
+import { ClassListSkeleton, ClassSkeleton, DescriptionLines, WeekSkeleton } from './skeletons';
 
 /* ------------------------------------------------------------------ types */
 
@@ -255,7 +256,7 @@ export function ClassesList() {
     <div className="space-y-6">
       <PageHeader
         title={t('Classes')}
-        description={data?.canManage
+        description={!data ? <DescriptionLines lines={2} /> : data.canManage
           ? t('Every class the church runs. Assign each one to a pastor or leader; they run the sessions and attendance, and you can step in on any class.')
           : t('The classes you teach. Cancel or move a session and your students are told on Telegram.')}
         actions={data?.canCreate && (
@@ -263,6 +264,7 @@ export function ClassesList() {
         )}
       />
 
+      {loading && !data && <WeekSkeleton />}
       {data && data.week.length > 0 && <WeekBoard week={data.week} showTeacher={data.canManage} title={data.canManage ? t('Across the church · next 7 days') : t('Your next 7 days')} />}
 
       <div className="flex flex-wrap items-center gap-2">
@@ -274,7 +276,7 @@ export function ClassesList() {
         )}
       </div>
 
-      {loading && !data ? <Loading /> : error ? <ErrorState error={error} onRetry={reload} /> : !data || data.items.length === 0 ? (
+      {loading && !data ? <ClassListSkeleton /> : error ? <ErrorState error={error} onRetry={reload} /> : !data || data.items.length === 0 ? (
         <div className="card">
           <EmptyState icon="classes" title={t('No classes here')}
             text={data?.canCreate ? t('Create a class: choose a course, a teacher and the weekly times. Sessions are scheduled for you.') : t('When you are made the teacher of a class it appears here.')}
@@ -517,7 +519,7 @@ export function ClassPage() {
   const [editing, setEditing] = useState(false);
   const { can } = useAuth();
   const toast = useToast();
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <ClassSkeleton />;
   if (error || !data) return <ErrorState error={error} />;
   const c = data;
   const canEdit = can('classes', 'update');

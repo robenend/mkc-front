@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { ErrorState, Loading, Pagination } from '../../components/ui';
+import { ErrorState, Pagination } from '../../components/ui';
 import { SubmitButton, useAction } from '../../components/feedback';
 import { api, apiUrl, Page, qs, useApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
@@ -13,6 +13,7 @@ import { MIcon } from './ManageLayout';
 import { timeAgo } from './Notifications';
 import { PERSON_STAGES } from './resources';
 import { EmptyState, PageHeader, Panel } from './kit';
+import { RecordListSkeleton, RecordSkeleton } from './skeletons';
 
 type AppStatus = 'NEW' | 'IN_REVIEW' | 'APPROVED' | 'DECLINED';
 const STATUS_LABEL: Record<AppStatus, string> = { NEW: 'New', IN_REVIEW: 'In review', APPROVED: 'Approved', DECLINED: 'Declined' };
@@ -95,7 +96,7 @@ export function ApplicationsList() {
           options={[{ value: 'OPEN', label: t('Waiting') }, { value: 'APPROVED', label: t('Approved') }, { value: 'DECLINED', label: t('Declined') }, { value: '', label: t('All') }]} />
       </div>
 
-      {loading && !data ? <Loading /> : error ? <ErrorState error={error} onRetry={reload} /> : !data || data.items.length === 0 ? (
+      {loading && !data ? <RecordListSkeleton /> : error ? <ErrorState error={error} onRetry={reload} /> : !data || data.items.length === 0 ? (
         <div className="card">
           <EmptyState icon={status === 'OPEN' ? 'check' : 'applications'} title={status === 'OPEN' ? t('Nothing waiting') : t('No applications')}
             text={<>{t('Forms are filled in on the website at')} <Link className="link" to="/join" target="_blank">/join</Link></>} />
@@ -137,7 +138,7 @@ export function ApplicationDetail() {
   const [linkTo, setLinkTo] = useState<string>('');
   const [declining, setDeclining] = useState(false);
 
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <RecordSkeleton answers />;
   if (error || !data) return <ErrorState error={error} />;
   const a = data;
   const open = a.status === 'NEW' || a.status === 'IN_REVIEW';

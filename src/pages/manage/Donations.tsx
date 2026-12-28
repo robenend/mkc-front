@@ -1,6 +1,6 @@
 import { FormEvent, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ErrorState, Loading, Pagination } from '../../components/ui';
+import { ErrorState, Pagination } from '../../components/ui';
 import { DataTable, TableCol, useSortParam } from '../../components/DataTable';
 import { Avatar, Dash, FilterChips, Pill, SearchBox } from './cells';
 import { MIcon } from './ManageLayout';
@@ -11,6 +11,7 @@ import { formatClock, formatDate, formatMoney } from '../../lib/format';
 import { TFn, useT } from '../../lib/i18n';
 import { Select } from '../../components/Select';
 import { PageHeader, StatCard, StatRow } from './kit';
+import { StatsSkeleton, TableSkeleton } from './skeletons';
 
 interface Donation {
   id: string; amount: string; currency: string; status: string; method: string; donorName: string | null; donorEmail: string | null;
@@ -161,7 +162,7 @@ export default function Donations() {
               ))}
             </StatRow>
           )}
-          {list.loading && !listData && <Loading />}
+          {list.loading && !listData && <><StatsSkeleton count={1} /><TableSkeleton columns={7} search filter dates /></>}
           {list.error && !listData && <ErrorState error={list.error} onRetry={list.reload} />}
           {listData && (
             <DataTable
@@ -199,7 +200,7 @@ export default function Donations() {
 
       {tab === 'report' && (
         <>
-          {report.loading && <Loading />}
+          {report.loading && <TableSkeleton columns={5} />}
           {report.error && <ErrorState error={report.error} onRetry={report.reload} />}
           {report.data && <DataTable label={t('Campaign report')} data={report.data} columns={reportCols} getRowId={(r) => r.id} empty={t('No campaigns yet.')} />}
         </>

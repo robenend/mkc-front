@@ -1,6 +1,6 @@
 import { Fragment, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ErrorState, Loading, Pagination } from '../../components/ui';
+import { ErrorState, Pagination } from '../../components/ui';
 import { DataTable, TableCol } from '../../components/DataTable';
 import { Pill } from './cells';
 import { Page, qs, useApi } from '../../lib/api';
@@ -9,6 +9,7 @@ import { TFn, useT } from '../../lib/i18n';
 import { Select } from '../../components/Select';
 import { MIcon } from './ManageLayout';
 import { EmptyState, PageHeader, Panel } from './kit';
+import { ActivitySkeleton, TableSkeleton } from './skeletons';
 
 interface AuditRow { id: string; action: string; entity: string; entityId: string | null; summary: string | null; changes: Record<string, { from: unknown; to: unknown }> | null; createdAt: string; user: { name: string; email: string } | null }
 interface LoginRow { id: string; email: string; success: boolean; ip: string | null; userAgent: string | null; createdAt: string }
@@ -110,7 +111,7 @@ export default function Audit() {
               options={[{ value: '', label: t('All record types') }, ...Object.entries(RECORD_TYPES).map(([value, label]) => ({ value, label: t(label) }))]} />
             {entityId && <button className="btn-secondary" onClick={() => setParams({})}>{t('Show all records')}</button>}
           </div>
-          {changes.loading && <Loading />}
+          {changes.loading && <ActivitySkeleton />}
           {changes.error && <ErrorState error={changes.error} onRetry={changes.reload} />}
           {changes.data && (
             <Panel flush>
@@ -153,7 +154,7 @@ export default function Audit() {
         <>
           <Segmented label={t('Failed attempts only')} value={failedOnly ? 'failed' : 'all'} onChange={(v) => { setFailedOnly(v === 'failed'); setPage(1); }}
             items={[{ value: 'all', label: t('All sign-ins') }, { value: 'failed', label: t('Failed attempts only') }]} />
-          {logins.loading && <Loading />}
+          {logins.loading && <TableSkeleton columns={4} />}
           {logins.error && <ErrorState error={logins.error} onRetry={logins.reload} />}
           {logins.data && (
             <DataTable

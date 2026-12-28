@@ -3,6 +3,9 @@ import { useOrgName } from '../lib/site';
 
 const SITE_URL = ((import.meta.env.VITE_SITE_URL as string | undefined) ?? window.location.origin).replace(/\/$/, '');
 
+/** Short name for the browser tab. Shared links keep the full church name. */
+const TAB_NAME = 'DZ MKC';
+
 /** Page title, description, canonical URL and social metadata (React 19 hoists these into <head>). */
 export function Seo({ title, description, image, noindex }: { title?: string; description?: string | null; image?: string | null; noindex?: boolean }) {
   const org = useOrgName();
@@ -12,7 +15,7 @@ export function Seo({ title, description, image, noindex }: { title?: string; de
   const desc = description?.slice(0, 160) ?? undefined;
   return (
     <>
-      <title>{fullTitle}</title>
+      <title>{title ? `${title} | ${TAB_NAME}` : TAB_NAME}</title>
       {desc && <meta name="description" content={desc} />}
       <link rel="canonical" href={canonical} />
       <meta property="og:title" content={fullTitle} />

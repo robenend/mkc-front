@@ -12,6 +12,7 @@ import { Lang, LANGUAGES, useT } from '../../lib/i18n';
 import { Select } from '../../components/Select';
 import { Aurora, GradientTitle, GridLines } from '../../components/modern';
 import { NotificationBell, NotificationsProvider, useNotifications } from './Notifications';
+import { isRecordPage } from './skeletons';
 
 /** Line icons for the management navigation (24px grid, stroke). */
 const ICON_PATHS: Record<string, ReactNode> = {
@@ -344,16 +345,6 @@ function Breadcrumb({ group, label, icon, to, sub, action, title }: ReturnType<t
       </ol>
     </nav>
   );
-}
-
-/**
- * Forms and record pages fill the white sheet edge to edge, so their title row, sections and side column
- * are divided by full-width lines (see `.one-card` in index.css). Other pages have padding all round.
- */
-function isRecordPage(pathname: string) {
-  if (/^\/manage\/(settings|account)\b/.test(pathname)) return true;
-  if (/^\/manage\/classes\/(?!new\b)/.test(pathname)) return false;
-  return /^\/manage\/[^/]+\/[^/]+/.test(pathname);
 }
 
 /** Today in both calendars, in church time. */

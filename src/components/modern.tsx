@@ -215,18 +215,32 @@ const TONES = [
 export const toneIndex = (s: string) => [...s].reduce((a, c) => a + c.charCodeAt(0), 0);
 
 /**
- * Stands in for a missing photo: rotating gradients, a dot texture and a large cropped initial,
- * so the block reads as deliberate design rather than an image that failed to load.
+ * Stands in for a missing photo: rotating gradients, a dot texture and a large cropped initial (or an outline of
+ * a person), so the block reads as deliberate design rather than an image that failed to load.
  * Fills its nearest positioned parent.
  */
-export function Placeholder({ index, letter, big }: { index?: number; letter: string; big?: boolean }) {
+export function Placeholder({ index, letter, big, person }: { index?: number; letter: string; big?: boolean; person?: boolean }) {
   const initial = letter.replace(/[^\p{L}]/gu, '').charAt(0).toUpperCase();
   return (
     <div className={`absolute inset-0 bg-gradient-to-br ${TONES[(index ?? toneIndex(letter)) % TONES.length]}`} aria-hidden>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.14)_1px,transparent_0)] [background-size:18px_18px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
       <div className="absolute -top-20 -left-20 h-64 w-64 rounded-full bg-white/[0.06]" />
-      <span className={`absolute -right-4 font-display leading-none font-bold text-white/[0.09] transition-transform duration-700 group-hover:-translate-y-3 ${big ? '-bottom-24 text-[20rem]' : '-bottom-14 text-[11rem]'}`}>{initial}</span>
+      {!person && <span className={`absolute -right-4 font-display leading-none font-bold text-white/[0.09] transition-transform duration-700 group-hover:-translate-y-3 ${big ? '-bottom-24 text-[20rem]' : '-bottom-14 text-[11rem]'}`}>{initial}</span>}
+      {person && <Silhouette />}
     </div>
+  );
+}
+
+/** Head and shoulders outline for a person without a photo. Fills its nearest positioned parent. */
+export function Silhouette() {
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 h-full w-full" aria-hidden>
+      <circle cx="50" cy="42" r="30" fill="white" opacity="0.05" />
+      <g fill="white" opacity="0.28">
+        <circle cx="50" cy="42" r="16" />
+        <path d="M18 100c0-21 14-34 32-34s32 13 32 34Z" />
+      </g>
+    </svg>
   );
 }
 

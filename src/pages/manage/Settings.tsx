@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ErrorState, Loading } from '../../components/ui';
+import { ErrorState } from '../../components/ui';
 import { api, useApi } from '../../lib/api';
 import { FormAlert, SubmitButton, useSubmit, useToast } from '../../components/feedback';
 import { useAuth } from '../../lib/auth';
@@ -7,6 +7,7 @@ import { Lang, LANGUAGES, useT } from '../../lib/i18n';
 import { Field, FieldGroups } from './fields';
 import { MIcon } from './ManageLayout';
 import { PageHeader, Panel } from './kit';
+import { SettingsSkeleton } from './skeletons';
 
 /**
  * Each group is saved on its own under its settings key. Groups with `fields` use the shared field editors;
@@ -114,7 +115,7 @@ export default function Settings() {
   const { t } = useT();
   const { data, error, loading, reload } = useApi<Record<string, any>>('/manage/settings');
   const [active, setActive] = useState(GROUPS[0].key);
-  if (loading) return <Loading />;
+  if (loading) return <SettingsSkeleton />;
   if (error || !data) return <ErrorState error={error} onRetry={reload} />;
   const group = GROUPS.find((g) => g.key === active)!;
   return (

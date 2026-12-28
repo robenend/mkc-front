@@ -1,10 +1,11 @@
+import { HomeSkeleton } from '../../components/skeletons';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { CampaignSummary, EventSummary, MinistrySummary, NewsSummary, SermonSummary, sermonThumb, speakerLine } from '../../components/cards';
 import { ArrowIcon, Aurora, ClockIcon, MailIcon, PhoneIcon, PinIcon, Placeholder, PlayIcon, QUOTE, Reveal, SectionHead, SectionLabel, Star, useDarkHero } from '../../components/modern';
 import { SocialLinks } from '../../components/Layout';
 import { Seo } from '../../components/Seo';
-import { ErrorState, Img, Loading, MapEmbed, Prose } from '../../components/ui';
+import { ErrorState, Img, MapEmbed, Prose } from '../../components/ui';
 import { useApi } from '../../lib/api';
 import { formatClock, formatDate, formatMoney, serviceTime } from '../../lib/format';
 import { useI18n } from '../../lib/i18n';
@@ -55,7 +56,7 @@ export default function Home() {
       {home?.presidentMessage && <PastorMessage />}
       {(home?.historySummary || stats.length > 0) && <StoryBento stats={stats} />}
 
-      {loading && <div className="container-page"><Loading /></div>}
+      {loading && <div className="container-page"><HomeSkeleton /></div>}
       {error && <div className="container-page py-8"><ErrorState error={error} onRetry={reload} /></div>}
 
       {data && data.ministries.length > 0 && <Ministries items={data.ministries} />}
@@ -264,7 +265,8 @@ function Ribbon({ words }: { words: string[] }) {
 function PastorMessage() {
   const { t } = useI18n();
   const { settings } = useSite();
-  const home = settings!.homepage;
+  const home = settings?.homepage;
+  if (!home) return null; // the page content can arrive before the settings
   const message = home.presidentMessage!;
   const embed = videoEmbedUrl(home.presidentVideoUrl);
   const shortMessage = message.length > 700 ? message.slice(0, 700) + '…' : message;
@@ -336,7 +338,8 @@ const STAT_SPANS: Record<number, string[]> = {
 function StoryBento({ stats }: { stats: { value: string; label: string }[] }) {
   const { t } = useI18n();
   const { settings } = useSite();
-  const home = settings!.homepage;
+  const home = settings?.homepage;
+  if (!home) return null;
   const shown = stats.slice(0, 4);
   const story = home.historySummary;
 
@@ -405,7 +408,7 @@ function Ministries({ items }: { items: MinistrySummary[] }) {
             const big = i === 0 || shown.length <= 2;
             return (
               <Reveal key={m.id} delay={i * 80} className={`min-h-72 lg:min-h-0 ${ministrySpan(shown.length, i)}`}>
-                <Link to={`/ministries/${m.slug}`} className="group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-[2rem] p-7 text-white sm:p-8">
+                <Link to={`/ministries/${m.slug}`} className="group relative isolate flex h-full flex-col justify-end overflow-hidden rounded-[2rem] bg-ink-900 p-7 text-white sm:p-8">
                   {m.imageUrl ? (
                     <Img src={m.imageUrl} alt={m.imageAlt} className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
                   ) : (
@@ -451,9 +454,7 @@ function Sermons({ items }: { items: SermonSummary[] }) {
               {thumb ? (
                 <Img src={thumb} alt={featured.imageUrl ? featured.imageAlt : ''} className="absolute inset-0 -z-20 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
               ) : (
-                <div className="absolute inset-0 -z-20 bg-gradient-to-br from-brand-700 via-brand-900 to-ink-900" aria-hidden>
-                  <div className="absolute inset-0 bg-[radial-gradient(circle_at_1px_1px,rgba(255,255,255,0.12)_1px,transparent_0)] [background-size:20px_20px] [mask-image:linear-gradient(to_bottom_left,black,transparent_70%)]" />
-                </div>
+                <div className="absolute inset-0 -z-20"><Placeholder letter={featured.title} big /></div>
               )}
               <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink-950 via-ink-950/40 to-transparent" aria-hidden />
               <span className="absolute top-1/2 left-1/2 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center" aria-hidden>
@@ -530,9 +531,7 @@ function Events({ items }: { items: EventSummary[] }) {
                     </p>
                   </div>
                   <div className="flex items-center gap-6">
-                    {e.imageUrl && (
-                      <Img src={e.imageUrl} alt={e.imageAlt} className="hidden h-24 w-36 rounded-2xl object-cover opacity-0 transition duration-500 group-hover:opacity-100 lg:block" />
-                    )}
+                    {e.imageUrl && <Img src={e.imageUrl} alt={e.imageAlt} className="hidden h-24 w-36 rounded-2xl object-cover opacity-0 transition duration-500 group-hover:opacity-100 lg:block" />}
                     <span className="flex h-12 w-12 items-center justify-center rounded-full border border-slate-300 text-ink-950 transition duration-300 group-hover:-rotate-45 group-hover:border-brand-700 group-hover:bg-brand-700 group-hover:text-white sm:h-14 sm:w-14" aria-hidden>
                       <ArrowIcon />
                     </span>

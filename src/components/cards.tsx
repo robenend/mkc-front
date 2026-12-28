@@ -138,7 +138,7 @@ export function EventRow({ e }: { e: EventSummary }) {
 export function NewsCard({ n, big }: { n: NewsSummary; big?: boolean }) {
   return (
     <Link to={`/news/${n.slug}`} className="group flex flex-col">
-      <div className={`relative overflow-hidden rounded-[1.5rem] ${big ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
+      <div className={`relative overflow-hidden rounded-[1.5rem] bg-slate-100 ${big ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
         {n.imageUrl ? (
           <Img src={n.imageUrl} alt={n.imageAlt} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         ) : (
@@ -156,8 +156,6 @@ export function NewsCard({ n, big }: { n: NewsSummary; big?: boolean }) {
 
 /** Portrait tile with the name over the photo, then a short bio. */
 export function StaffCard({ s }: { s: StaffSummary }) {
-  const initials = s.name.split(/\s+/).filter((w) => /^\p{L}/u.test(w) && !/\.$/.test(w));
-  const ini = ((initials[0]?.[0] ?? '') + (initials.length > 1 ? initials[initials.length - 1][0] : '')).toUpperCase();
   return (
     <article className="group flex flex-col">
       <div className="relative isolate aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-ink-900">
@@ -165,8 +163,7 @@ export function StaffCard({ s }: { s: StaffSummary }) {
           <Img src={s.photoUrl} alt={s.photoAlt ?? s.name} className="absolute inset-0 -z-10 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         ) : (
           <div className="absolute inset-0 -z-10">
-            <Placeholder letter={s.name} />
-            <span className="absolute inset-0 flex items-center justify-center pb-16 font-display text-6xl font-semibold text-white/85" aria-hidden>{ini}</span>
+            <Placeholder letter={s.name} person />
           </div>
         )}
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-ink-950/90 via-ink-950/20 to-transparent" aria-hidden />
@@ -255,13 +252,12 @@ export function MinistryCard({ m, index }: { m: MinistrySummary; index?: number 
 
 /** Compact person card: small photo beside role, name, short bio and contact buttons. */
 export function StaffRow({ s }: { s: StaffSummary }) {
-  const initials = s.name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase();
   return (
     <div className="flex gap-4 rounded-[1.5rem] border border-slate-200 bg-white p-4 sm:gap-5 sm:p-5">
       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
         {s.photoUrl
           ? <Img src={s.photoUrl} alt={s.photoAlt ?? s.name} className="h-full w-full object-cover" />
-          : <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-brand-700 to-ink-950 font-display text-2xl font-semibold text-white/85">{initials}</div>}
+          : <Placeholder letter={s.name} person />}
       </div>
       <div className="min-w-0 flex-1">
         <p className="font-display text-[0.7rem] font-semibold tracking-[0.18em] text-brand-700 uppercase">{s.position}</p>
@@ -279,7 +275,6 @@ export function StaffRow({ s }: { s: StaffSummary }) {
 }
 
 
-const initialsOf = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase();
 
 /** Leadership grid card: rounded square portrait, then role, name, ministry, bio and contact. */
 export function PersonCard({ s, index = 0 }: { s: StaffSummary; index?: number }) {
@@ -290,8 +285,7 @@ export function PersonCard({ s, index = 0 }: { s: StaffSummary; index?: number }
           <Img src={s.photoUrl} alt={s.photoAlt ?? s.name} className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-105" />
         ) : (
           <>
-            <Placeholder index={index} letter={s.name} />
-            <span className="absolute inset-0 flex items-center justify-center font-display text-4xl font-semibold tracking-tight text-white/85" aria-hidden>{initialsOf(s.name)}</span>
+            <Placeholder index={index} letter={s.name} person />
           </>
         )}
       </div>

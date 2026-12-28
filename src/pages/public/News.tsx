@@ -1,8 +1,10 @@
+import { BannerSkeleton, NewsSkeleton } from '../../components/skeletons';
+import { BrandLoader } from '../../components/BrandLoader';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { NewsCard, NewsSummary } from '../../components/cards';
 import { ArrowIcon, Aurora, ClockIcon, FilterPills, PageHero, Placeholder, Reveal, SectionLabel, ShareButtons } from '../../components/modern';
 import { Seo } from '../../components/Seo';
-import { Empty, ErrorState, Img, Loading, Pagination, Prose } from '../../components/ui';
+import { Empty, ErrorState, Img, Pagination, Prose } from '../../components/ui';
 import { Page, qs, useApi } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 
@@ -25,9 +27,10 @@ export function NewsPage() {
               options={[{ value: '', label: 'All' }, ...data.categories.map((c) => ({ value: c.slug, label: c.name }))]} />
           </div>
         )}
+        {loading && <BannerSkeleton widths={['w-14', 'w-36', 'w-36', 'w-28']} className="mt-10 h-10" />}
       </PageHero>
       <div className="container-page section">
-        {loading && <Loading />}
+        {loading && <NewsSkeleton lead={page === 1} />}
         {error && <ErrorState error={error} onRetry={reload} />}
         {data?.items.length === 0 && <Empty>No articles yet.</Empty>}
         {data && data.items.length > 0 && (
@@ -188,7 +191,7 @@ function NewerOlder({ newer, older }: { newer?: NewsSummary | null; older?: News
 export function NewsPostPage() {
   const { slug } = useParams();
   const { data: n, error, loading, reload } = useApi<NewsDetail>(`/public/news/${slug}`);
-  if (loading) return <div className="container-page"><Loading /></div>;
+  if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !n) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const date = n.publishAt ?? n.createdAt;
   // Show the excerpt as an intro only when the body does not already repeat it.

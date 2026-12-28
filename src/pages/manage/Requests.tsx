@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { ErrorState, Loading, Pagination } from '../../components/ui';
+import { ErrorState, Pagination } from '../../components/ui';
 import { api, Page, qs, useApi } from '../../lib/api';
 import { Spinner, SubmitButton, useAction } from '../../components/feedback';
 import { ROLE_LABELS, Role, useAuth } from '../../lib/auth';
@@ -11,6 +11,7 @@ import { Avatar, FilterChips, Pill } from './cells';
 import { MIcon } from './ManageLayout';
 import { timeAgo, useNotifications } from './Notifications';
 import { DetailList, EmptyState, PageHeader, Panel } from './kit';
+import { RecordListSkeleton, RecordSkeleton } from './skeletons';
 
 interface Person { id: string; name: string; role?: Role }
 
@@ -78,7 +79,7 @@ export function RequestsList() {
       </PageHeader>
 
       {loading && !data ? (
-        <Loading />
+        <RecordListSkeleton message />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : !data || data.items.length === 0 ? (
@@ -195,7 +196,7 @@ export function RequestDetail() {
   const { data, error, loading, setData } = useApi<Submission>(`/manage/requests/${id}`);
   const [notes, setNotes] = useState<string | null>(null);
   const action = useAction();
-  if (loading && !data) return <Loading />;
+  if (loading && !data) return <RecordSkeleton />;
   if (error || !data) return <ErrorState error={error} />;
   const s = data;
   const admin = !!s.canAssign;

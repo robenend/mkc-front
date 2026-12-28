@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:hosting": "npm run build && cp hosting/api-proxy.php hosting/.user.ini dist/",
     "preview": "vite preview",
     "typecheck": "tsc -b",
     "test:e2e": "playwright test"

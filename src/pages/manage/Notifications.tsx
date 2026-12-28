@@ -1,11 +1,12 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { api, useApi } from '../../lib/api';
-import { ErrorState, Loading, Pagination } from '../../components/ui';
+import { ErrorState, Pagination } from '../../components/ui';
 import { SubmitButton, useToast } from '../../components/feedback';
 import { TFn, translate, useT } from '../../lib/i18n';
 import { MIcon, initials } from './ManageLayout';
 import { EmptyState, PageHeader, Panel } from './kit';
+import { ApprovalsSkeleton, NotificationsSkeleton } from './skeletons';
 
 /* ------------------------------------------------------------------ types */
 
@@ -393,7 +394,7 @@ function AllNotifications() {
       )}
     >
       {loading && !data ? (
-        <Loading />
+        <NotificationsSkeleton />
       ) : error ? (
         <ErrorState error={error} onRetry={reload} />
       ) : !data || data.items.length === 0 ? (
@@ -433,7 +434,7 @@ export function ApprovalsPage() {
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <div className="min-w-0">
           {loading && !data ? (
-            <Loading />
+            <ApprovalsSkeleton />
           ) : error ? (
             <ErrorState error={error} onRetry={reload} />
           ) : items.length === 0 ? (

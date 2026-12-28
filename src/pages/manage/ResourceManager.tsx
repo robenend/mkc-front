@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
-import { ErrorState, Loading, Pagination } from '../../components/ui';
+import { ErrorState, Pagination } from '../../components/ui';
 import { DataTable, TableCol, useSortParam } from '../../components/DataTable';
 import { FilterChips, Pill, PillTone, SearchBox, TitleCell } from './cells';
 import { api, ApiError, Page, qs, useApi, useLastDefined } from '../../lib/api';
@@ -12,6 +12,7 @@ import { FormAlert, Spinner, SubmitButton, useToast } from '../../components/fee
 import { formatDateTime } from '../../lib/format';
 import { TFn, translate, useT } from '../../lib/i18n';
 import { EmptyState, PageHeader } from './kit';
+import { ResourceFormSkeleton, ResourceListSkeleton } from './skeletons';
 
 export interface Column {
   /** Header text in English; translated when shown. */
@@ -172,7 +173,7 @@ export function ResourceList({ def, embedded = false }: { def: ResourceDef; embe
         <PageHeader title={t(def.title)} description={<span className="tabular-nums">{count}</span>} actions={createButton || undefined} />
       )}
       {error && !data && <ErrorState error={error} onRetry={reload} />}
-      {loading && !data && <Loading />}
+      {loading && !data && <ResourceListSkeleton path={def.path} />}
       {data && (
         <DataTable
           label={t(def.title)}
@@ -225,7 +226,7 @@ export function ResourceEdit({ def }: { def: ResourceDef }) {
   const { can } = useAuth();
   const isNew = id === 'new';
   const { data, error, loading } = useApi<any>(isNew ? null : `/manage/${def.path}/${id}`);
-  if (!isNew && loading) return <Loading />;
+  if (!isNew && loading) return <ResourceFormSkeleton path={def.path} />;
   if (!isNew && (error || !data)) return <ErrorState error={error} />;
   if (!isNew && def.readView && !can(def.resource, 'update')) return <>{def.readView(data)}</>;
   return <ResourceForm key={data?.id ?? 'new'} def={def} item={isNew ? null : data} />;

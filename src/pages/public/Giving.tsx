@@ -1,9 +1,11 @@
+import { CampaignsSkeleton } from '../../components/skeletons';
+import { BrandLoader } from '../../components/BrandLoader';
 import { FormEvent, ReactNode, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { CampaignCard, CampaignSummary } from '../../components/cards';
 import { Seo } from '../../components/Seo';
 import { ArrowIcon, Aurora, PageHero, Reveal, SectionHead, SectionLabel, ShareButtons } from '../../components/modern';
-import { ErrorState, Img, Loading, Pagination, Prose, usePageParam } from '../../components/ui';
+import { ErrorState, Img, Pagination, Prose, usePageParam } from '../../components/ui';
 import { api, ApiError, Page, qs, useApi } from '../../lib/api';
 import { FormAlert, SubmitButton } from '../../components/feedback';
 import { formatDate, formatMoney } from '../../lib/format';
@@ -122,7 +124,7 @@ export function GivingPage() {
         <section className="bg-slate-50 py-16 sm:py-24">
           <div className="container-page">
             <SectionHead eyebrow="Campaigns" title="Give to a special project" size="md" />
-            {loading && <Loading />}
+            {loading && <CampaignsSkeleton />}
             {error && <ErrorState error={error} onRetry={reload} />}
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {data?.items.map((c, i) => <Reveal key={c.id} delay={(i % 3) * 80} className="h-full"><CampaignCard c={c} /></Reveal>)}
@@ -176,7 +178,7 @@ interface CampaignDetail extends CampaignSummary {
 export function CampaignPage() {
   const { slug } = useParams();
   const { data: c, error, loading, reload } = useApi<CampaignDetail>(`/public/campaigns/${slug}`);
-  if (loading) return <div className="container-page"><Loading /></div>;
+  if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !c) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const goal = c.goalAmount ? Number(c.goalAmount) : null;
   const pct = goal && c.raised !== null ? Math.min(100, Math.round((c.raised / goal) * 100)) : null;
@@ -352,7 +354,7 @@ interface Receipt {
 export function ReceiptPage() {
   const { txRef } = useParams();
   const { data: r, error, loading, reload } = useApi<Receipt>(`/public/giving/receipt/${txRef}`);
-  if (loading) return <div className="container-page"><Loading label="Confirming your gift…" /></div>;
+  if (loading) return <div className="container-page"><BrandLoader label="Confirming your gift…" /></div>;
   if (error || !r) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const heading = { COMPLETED: 'Thank you for your gift', PENDING: r.method === 'ONLINE' ? 'Your payment is being confirmed' : 'Thank you for your pledge', FAILED: 'Payment not completed', REFUNDED: 'Gift refunded' }[r.status];
   return (

@@ -1,9 +1,9 @@
 import { lazy, ReactNode, Suspense } from 'react';
-import { createBrowserRouter, Navigate, RouterProvider } from 'react-router';
+import { createBrowserRouter, Navigate, RouterProvider, useLocation } from 'react-router';
 import { PublicLayout } from './components/Layout';
-import { Loading } from './components/ui';
 import { RouteError } from './components/feedback';
 import { ShellSkeleton } from './pages/manage/ShellSkeleton';
+import { RouteSkeleton } from './pages/manage/skeletons';
 import About from './pages/public/About';
 import { EventPage, EventsPage } from './pages/public/Events';
 import { CampaignPage, GivingPage, ReceiptPage } from './pages/public/Giving';
@@ -40,7 +40,8 @@ const ClassesList = lazy(() => manage().then((m) => ({ default: m.ClassesList })
 const ClassNew = lazy(() => manage().then((m) => ({ default: m.ClassNew })));
 const ClassPage = lazy(() => manage().then((m) => ({ default: m.ClassPage })));
 
-const wait = (el: ReactNode) => <Suspense fallback={<Loading />}>{el}</Suspense>;
+const PageFallback = () => <RouteSkeleton pathname={useLocation().pathname} />;
+const wait = (el: ReactNode) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
 // While the management code loads (e.g. after a browser reload), show the outline of the sidebar and top bar.
 const waitShell = (el: ReactNode) => <Suspense fallback={<ShellSkeleton />}>{el}</Suspense>;
 

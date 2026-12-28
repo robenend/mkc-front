@@ -1,7 +1,7 @@
 import { churchLocal, ethiopianClock, ethiopianDayMonth, isChurchToday, toChurchInput } from '../../lib/churchTime';
 import { ReactNode } from 'react';
 import { Link } from 'react-router';
-import { ErrorState, Loading } from '../../components/ui';
+import { ErrorState } from '../../components/ui';
 import { useApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { clock12, formatDate, formatDateTime, formatMoney } from '../../lib/format';
@@ -11,6 +11,7 @@ import { STATUS_LABELS } from './ResourceManager';
 import { DataTable, TableCol } from '../../components/DataTable';
 import { Pill } from './cells';
 import { EmptyState, PageHeader, Panel, StatCard, StatRow } from './kit';
+import { DashboardSkeleton } from './skeletons';
 
 const canManageAll = (role?: string) => role === 'SUPER_ADMIN' || role === 'NATIONAL_ADMIN' || role === 'BRANCH_ADMIN';
 
@@ -85,7 +86,7 @@ export default function Dashboard() {
   const { me, can } = useAuth();
   const { t, lang, locale } = useT();
   const { data: d, error, loading, reload, refreshing } = useApi<DashboardData>('/manage/dashboard');
-  if (loading) return <Loading />;
+  if (loading) return <DashboardSkeleton />;
   if (error || !d) return <ErrorState error={error} onRetry={reload} />;
 
   const admin = canManageAll(me?.role);

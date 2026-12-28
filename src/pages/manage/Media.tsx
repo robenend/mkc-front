@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router';
-import { ErrorState, Loading, Pagination } from '../../components/ui';
+import { ErrorState, Pagination } from '../../components/ui';
 import { DataTable, TableCol, useSortParam } from '../../components/DataTable';
 import { api, Page, qs, useApi, useLastDefined } from '../../lib/api';
 import { Spinner, SubmitButton, useAction, useToast } from '../../components/feedback';
@@ -13,6 +13,7 @@ import { Dash, FilterChips, Pill, SearchBox } from './cells';
 import { PdfViewer } from './PdfView';
 import { TFn, useT } from '../../lib/i18n';
 import { EmptyState, PageHeader } from './kit';
+import { MediaSkeleton } from './skeletons';
 
 /** "Image · PNG", or just "PDF" when the two would repeat. */
 const typeLabel = (m: MediaItem, t: TFn) => {
@@ -113,7 +114,7 @@ export default function Media() {
       />
       {showUpload && can('media', 'create') && <UploadForm onUploaded={() => void reload()} />}
       {error && !data && <ErrorState error={error} onRetry={reload} />}
-      {loading && !data && <Loading />}
+      {loading && !data && <MediaSkeleton view={view} />}
 
       {data && view === 'list' && (
         <DataTable label="Media files" data={items} columns={columns} getRowId={(m) => m.id} serverSort={{ sorting, setSorting }} refreshing={refreshing || loading}

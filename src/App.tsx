@@ -66,7 +66,7 @@ const router = createBrowserRouter([
       { path: '/news', element: <NewsPage /> },
       { path: '/news/:slug', element: <NewsPostPage /> },
       { path: '/giving', element: <GivingPage /> },
-      { path: '/giving/receipt/:txRef', element: <ReceiptPage /> },
+      { path: '/giving/receipt/:receiptId', element: <ReceiptPage /> },
       { path: '/giving/:slug', element: <CampaignPage /> },
       { path: '/contact', element: <ContactPage /> },
       { path: '/prayer', element: <PrayerPage /> },

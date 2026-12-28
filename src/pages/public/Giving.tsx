@@ -248,7 +248,7 @@ function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency:
   const [busy, setBusy] = useState(false);
   const busyRef = useRef(false);
   const [error, setError] = useState<string | null>(null);
-  const [pledge, setPledge] = useState<{ txRef: string; instructions: string | null } | null>(null);
+  const [pledge, setPledge] = useState<{ txRef: string; receiptId: string; instructions: string | null } | null>(null);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -260,7 +260,7 @@ function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency:
     setError(null);
     let redirecting = false;
     try {
-      const res = await api<{ txRef: string; checkoutUrl: string | null; instructions: string | null }>('/public/giving/checkout', {
+      const res = await api<{ txRef: string; receiptId?: string; checkoutUrl: string | null; instructions: string | null }>('/public/giving/checkout', {
         method: 'POST',
         json: {
           campaignSlug,
@@ -277,7 +277,7 @@ function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency:
         window.location.assign(res.checkoutUrl); // hand off to the payment provider's secure page
         return;
       }
-      setPledge({ txRef: res.txRef, instructions: res.instructions });
+      setPledge({ txRef: res.txRef, receiptId: res.receiptId ?? res.txRef, instructions: res.instructions });
     } catch (err) {
       setError(err instanceof ApiError ? (err.issues[0]?.message ?? err.message) : 'Could not start your gift. Please try again.');
     } finally {
@@ -294,7 +294,7 @@ function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency:
         <p className="font-semibold">Thank you! Your pledge has been recorded.</p>
         <p>Reference: <strong>{pledge.txRef}</strong>. Please include this reference with your transfer.</p>
         {pledge.instructions && <Prose text={pledge.instructions} />}
-        <Link to={`/giving/receipt/${pledge.txRef}`} className="link">View confirmation</Link>
+        <Link to={`/giving/receipt/${pledge.receiptId}`} className="link">View confirmation</Link>
       </div>
     );
   }
@@ -352,8 +352,8 @@ interface Receipt {
 }
 
 export function ReceiptPage() {
-  const { txRef } = useParams();
-  const { data: r, error, loading, reload } = useApi<Receipt>(`/public/giving/receipt/${txRef}`);
+  const { receiptId } = useParams();
+  const { data: r, error, loading, reload } = useApi<Receipt>(`/public/giving/receipt/${receiptId}`);
   if (loading) return <div className="container-page"><BrandLoader label="Confirming your gift…" /></div>;
   if (error || !r) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const heading = { COMPLETED: 'Thank you for your gift', PENDING: r.method === 'ONLINE' ? 'Your payment is being confirmed' : 'Thank you for your pledge', FAILED: 'Payment not completed', REFUNDED: 'Gift refunded' }[r.status];

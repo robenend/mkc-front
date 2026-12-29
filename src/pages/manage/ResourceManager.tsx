@@ -12,6 +12,7 @@ import { FormAlert, Spinner, SubmitButton, useToast } from '../../components/fee
 import { formatDateTime } from '../../lib/format';
 import { TFn, translate, useT } from '../../lib/i18n';
 import { useConfirm } from './confirm';
+import { LangTab, TranslationTabs } from './Translations';
 import { EmptyState, PageHeader } from './kit';
 import { ResourceFormSkeleton, ResourceListSkeleton } from './skeletons';
 
@@ -255,6 +256,7 @@ function ResourceForm({ def, item }: { def: ResourceDef; item: any | null }) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
+  const [langTab, setLangTab] = useState<LangTab>('original');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   // Which action is running ('save', a status, or 'delete'). The ref blocks double clicks before React re-renders.
@@ -410,7 +412,7 @@ function ResourceForm({ def, item }: { def: ResourceDef; item: any | null }) {
           </div>
           <div className="flex items-center gap-2">
             {publicUrl && <a href={publicUrl} target="_blank" rel="noreferrer" className="btn-secondary !px-3.5 !py-2 text-sm"><MIcon name="external" size={14} /> <span className="hidden sm:inline">{t('View on site')}</span></a>}
-            {!locked && (
+            {!locked && langTab === 'original' && (
               <SubmitButton className="btn-primary !px-4 !py-2 text-sm" pending={busy === 'save'} disabled={!!busy} pendingLabel={t('Saving…')}>
                 <MIcon name="save" size={15} /> {item ? t('Save changes') : t('Create {item}', names)}
               </SubmitButton>
@@ -419,6 +421,12 @@ function ResourceForm({ def, item }: { def: ResourceDef; item: any | null }) {
         </div>
       </div>
 
+      {item && (
+        <TranslationTabs path={def.path} id={item.id} fields={def.fields} tab={langTab} onTab={setLangTab} version={savedJson} editable={canEdit}
+          mayShow={canPublish || !(item.published || ['PUBLISHED', 'SCHEDULED', 'ARCHIVED'].includes(savedStatus))} />
+      )}
+
+      <div hidden={langTab !== 'original'}>
       <div className="space-y-3 px-5 pt-5 empty:hidden sm:px-6">
       {message?.kind === 'error' && <FormAlert error={message.text} onDismiss={() => setMessage(null)} />}
       {!item && def.createNote?.(params)}
@@ -486,6 +494,7 @@ function ResourceForm({ def, item }: { def: ResourceDef; item: any | null }) {
         </div></aside>}
       </div>
       {!hasSide && recordInfo}
+      </div>
     </form>
   );
 }

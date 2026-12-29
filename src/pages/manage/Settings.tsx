@@ -7,6 +7,7 @@ import { Lang, LANGUAGES, useT } from '../../lib/i18n';
 import { Field, FieldGroups } from './fields';
 import { MIcon } from './ManageLayout';
 import { PageHeader, Panel } from './kit';
+import { LangTab, TranslationTabs } from './Translations';
 import { SettingsSkeleton } from './skeletons';
 
 /**
@@ -152,6 +153,8 @@ function SettingsGroup({ group, initial, onSaved }: { group: Group; initial: Rec
   const [values, setValues] = useState<Record<string, any>>(() => (group.key === 'localization' ? normalizeLocalization(initial) : initial));
   const { run, pending, error, setError, fieldErrors } = useSubmit();
   const editable = can('settings', 'update');
+  const [langTab, setLangTab] = useState<LangTab>('original');
+  const original = langTab === 'original';
   async function save() {
     const ok = await run(() => api(`/manage/settings/${group.key}`, { method: 'PUT', json: values }));
     if (ok) {
@@ -162,11 +165,12 @@ function SettingsGroup({ group, initial, onSaved }: { group: Group; initial: Rec
   const hasFieldErrors = Object.keys(fieldErrors).length > 0;
   return (
     <form className="flex min-w-0 flex-col" onSubmit={(e) => { e.preventDefault(); void save(); }} aria-busy={pending}>
-      <div className="space-y-3 px-5 pt-5 empty:hidden sm:px-6">
+      <TranslationTabs path="settings" id={group.key} fields={group.fields} tab={langTab} onTab={setLangTab} editable={editable} mayShow={editable} version={initial} />
+      <div hidden={!original} className="space-y-3 px-5 pt-5 empty:hidden sm:px-6">
         <FormAlert error={hasFieldErrors ? t('Please correct the highlighted fields below.') : error} onDismiss={() => setError(null)} />
         {!editable && <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs text-slate-600">{t('You can view these settings but not change them.')}</p>}
       </div>
-        <fieldset disabled={!editable || pending} className="min-w-0">
+        <fieldset hidden={!original} disabled={!editable || pending} className="min-w-0">
           {group.key === 'localization' ? (
             <Panel title={t(group.title)} description={t(group.description)}>
               <LanguageSettings value={values as Localization} onChange={(v) => setValues(v)} errors={fieldErrors} />
@@ -176,7 +180,7 @@ function SettingsGroup({ group, initial, onSaved }: { group: Group; initial: Rec
           )}
         </fieldset>
         {/* Stays at the bottom of the window on long groups, so Save is always in reach. */}
-        {editable && (
+        {editable && original && (
           <div className="sticky bottom-0 z-10 mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-white px-5 py-3 sm:px-6 lg:rounded-br-2xl">
             <p className="text-xs text-slate-500">{t('Changes appear on the website within a minute.')}</p>
             <SubmitButton pending={pending} pendingLabel={t('Saving…')}>{t('Save changes')}</SubmitButton>
@@ -240,7 +244,7 @@ function LanguageSettings({ value, onChange, errors }: { value: Localization; on
       </fieldset>
       <p className="flex items-start gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
         <MIcon name="info" size={15} className="mt-px shrink-0 text-sky-600" />
-        <span>{t('Each person can still pick their own language on this browser from the language menu or under Your account. Content you write, such as sermons and news, is shown as written.')}</span>
+        <span>{t('Each person can still pick their own language on this browser from the language menu or under Your account. Content you write, such as sermons and news, is shown in their language once it has a checked translation.')}</span>
       </p>
     </div>
   );

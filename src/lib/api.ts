@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { getLang, useI18n } from './i18n';
 
 const BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') || '/api/v1';
 // Optional: lets public pages call the backend directly while signed-in requests go through this site
@@ -183,6 +184,12 @@ export function apiUpload<T>(path: string, form: FormData, onProgress: (p: Uploa
   });
 }
 
+/** Website content is asked for in the visitor's language; texts without a translation come back as written. */
+function inLanguage<P extends string | null | undefined>(path: P, lang: string): P {
+  if (!path?.startsWith('/public/') || /^\/public\/(giving|submissions|applications)/.test(path)) return path;
+  return `${path}${path.includes('?') ? '&' : '?'}lang=${lang}` as P;
+}
+
 const inflight = new Map<string, Promise<unknown>>();
 
 /** GET with de-duplication: a page opening while the same data is being prefetched waits for that request. */
@@ -204,7 +211,8 @@ export function fetchShared<T>(path: string): Promise<T> {
  * Load data before it is needed (on hovering a link, or when the browser is idle), so the page shows at
  * once when opened. Skips data fetched in the last 30 seconds. Failures are ignored: the page retries.
  */
-export function prefetch(path: string | null | undefined) {
+export function prefetch(source: string | null | undefined) {
+  const path = inLanguage(source, getLang());
   if (!path || Date.now() - (fetchedAt.get(path) ?? 0) < 30_000) return;
   void fetchShared(path).catch(() => undefined);
 }
@@ -235,7 +243,9 @@ export function useLastDefined<T>(value: T | undefined): T | undefined {
   return value ?? ref.current;
 }
 
-export function useApi<T>(path: string | null) {
+export function useApi<T>(source: string | null) {
+  const { lang } = useI18n();
+  const path = inLanguage(source, lang);
   const [state, setState] = useState<{ path: string | null; data: T | undefined }>(() => ({ path, data: path ? readCache<T>(path) : undefined }));
   const [error, setError] = useState<ApiError | undefined>();
   const [loading, setLoading] = useState(!!path && state.data === undefined);

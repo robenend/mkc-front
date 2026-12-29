@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext, useEffect } from 'react';
-import { useApi } from './api';
+import { useApi, useLastDefined } from './api';
 import { hasSavedLanguage, Lang, LANGUAGES, useI18n } from './i18n';
 
 export interface SiteSettings {
@@ -40,7 +40,8 @@ export const DEFAULT_LOGO_LIGHT = '/brand/mkc-logo-light.png';
 const SiteContext = createContext<{ settings?: SiteSettings; loading: boolean; error?: Error; reload?: () => void }>({ loading: true });
 
 export function SiteProvider({ children }: { children: ReactNode }) {
-  const { data, loading, error, reload } = useApi<{ settings: SiteSettings }>('/public/site');
+  const { data: fresh, loading, error, reload } = useApi<{ settings: SiteSettings }>('/public/site');
+  const data = useLastDefined(fresh); // keep the logo and menu while another language loads
   const { lang, setLang } = useI18n();
   const loc = data?.settings.localization;
   // Start in the church's default language, and leave a language the church no longer offers.
@@ -68,7 +69,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     root.setProperty('--color-ink-800', `color-mix(in oklab, ${secondary} 88%, white)`);
     root.setProperty('--color-ink-700', `color-mix(in oklab, ${secondary} 75%, white)`);
   }, [secondary]);
-  return <SiteContext.Provider value={{ settings: data?.settings, loading, error, reload }}>{children}</SiteContext.Provider>;
+  return <SiteContext.Provider value={{ settings: data?.settings, loading: loading && !data, error, reload }}>{children}</SiteContext.Provider>;
 }
 
 export const useSite = () => useContext(SiteContext);

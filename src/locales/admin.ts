@@ -88,7 +88,7 @@ export default {
     'Default language': 'ነባሪ ቋንቋ',
     'Shown to visitors until they choose a language themselves. Only languages offered can be chosen.': 'ጎብኚዎች ራሳቸው ቋንቋ እስኪመርጡ ድረስ ይታያል። የሚቀርቡ ቋንቋዎች ብቻ ሊመረጡ ይችላሉ።',
     'Default': 'ነባሪ',
-    'Each person can still pick their own language on this browser from the language menu or under Your account. Content you write, such as sermons and news, is shown as written.': 'እያንዳንዱ ሰው በዚህ አሳሽ ላይ ከቋንቋ ምናሌው ወይም ከ«የእርስዎ መለያ» የራሱን ቋንቋ መምረጥ ይችላል። እርስዎ የሚጽፉት ይዘት፣ ለምሳሌ ስብከቶችና ዜናዎች፣ እንደተጻፈ ይታያል።',
+    'Each person can still pick their own language on this browser from the language menu or under Your account. Content you write, such as sermons and news, is shown in their language once it has a checked translation.': 'እያንዳንዱ ሰው በዚህ አሳሽ ላይ ከቋንቋ ምናሌው ወይም ከ«የእርስዎ መለያ» የራሱን ቋንቋ መምረጥ ይችላል። እንደ ስብከትና ዜና ያሉ የሚጽፏቸው ይዘቶች የተረጋገጠ ትርጉም ሲኖራቸው በጎብኚው ቋንቋ ይታያሉ።',
 
     /* Settings → Church */
     'Church': 'ቤተ ክርስቲያን',
@@ -393,7 +393,7 @@ export default {
     'Default language': 'Afaan durtii',
     'Shown to visitors until they choose a language themselves. Only languages offered can be chosen.': "Hanga daawwattoonni ofii isaaniitii afaan filatanitti mul'ata. Afaanota dhiyaatan qofatu filatama.",
     'Default': 'Durtii',
-    'Each person can still pick their own language on this browser from the language menu or under Your account. Content you write, such as sermons and news, is shown as written.': "Namni hundi barbaadaa kana irratti baafata afaanii ykn Herrega kee jalaa afaan ofii filachuu ni danda'a. Qabiyyeen ati barreessitu, kan akka lallabaa fi oduu, akkuma barreeffametti mul'ata.",
+    'Each person can still pick their own language on this browser from the language menu or under Your account. Content you write, such as sermons and news, is shown in their language once it has a checked translation.': "Namni hundi barbaadaa kana irratti baafata afaanii ykn Herrega kee jalaa afaan ofii filachuu ni danda'a. Qabiyyeen barreessitan, kan akka lallabaa fi oduu, hiikkaa mirkanaa'e yoo qabaate afaan daawwataatiin mul'ata.",
 
     /* Settings → Church */
     'Church': 'Waldaa',

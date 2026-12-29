@@ -1,8 +1,8 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 /**
- * Interface strings in English, Amharic and Afaan Oromoo. Content itself is entered by staff in whichever
- * language they choose. The Amharic and Afaan Oromoo strings should be reviewed by a native speaker before launch.
+ * Interface strings in English, Amharic and Afaan Oromoo. Content is written and translated by staff
+ * (pages/manage/Translations.tsx). The Amharic and Afaan Oromoo strings should be reviewed by a native speaker before launch.
  */
 const STRINGS = {
   en: {
@@ -129,6 +129,8 @@ function lookup(lang: Lang, text: string, vars?: TVars) {
 }
 
 let currentLang: Lang = 'en';
+/** The interface language, outside React rendering. */
+export const getLang = () => currentLang;
 
 /**
  * Translate outside React rendering, e.g. in a toast fired from an event handler.

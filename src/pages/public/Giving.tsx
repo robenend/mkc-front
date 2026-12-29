@@ -5,11 +5,12 @@ import { Link, useParams } from 'react-router';
 import { CampaignCard, CampaignSummary } from '../../components/cards';
 import { Seo } from '../../components/Seo';
 import { ArrowIcon, Aurora, PageHero, Reveal, SectionHead, SectionLabel, ShareButtons } from '../../components/modern';
-import { ErrorState, Img, Pagination, Prose, usePageParam } from '../../components/ui';
+import { ErrorState, Img, Pagination, Prose, usePageParam, fill } from '../../components/ui';
 import { api, ApiError, Page, qs, useApi } from '../../lib/api';
 import { FormAlert, SubmitButton } from '../../components/feedback';
 import { formatDate, formatMoney } from '../../lib/format';
 import { useSite } from '../../lib/site';
+import { useT } from '../../lib/i18n';
 
 const SUPPORTS = [
   { title: 'Worship and teaching', text: 'Sunday services, Bible studies and discipleship in three languages.' },
@@ -40,6 +41,7 @@ function Faq({ q, children }: { q: string; children: ReactNode }) {
 }
 
 export function GivingPage() {
+  const { t: tr } = useT();
   const { settings } = useSite();
   const [page, setPage] = usePageParam();
   const { data, error, loading, reload } = useApi<Page<CampaignSummary>>(`/public/campaigns${qs({ page })}`);
@@ -47,22 +49,22 @@ export function GivingPage() {
   const online = !!options?.online;
   const instructions = settings?.giving.instructions;
   const ways = [
-    { icon: ICONS.card, title: online ? 'Give online' : 'Pledge online', text: online ? 'Quick and secure through our payment provider.' : 'Record your gift here, then complete it by bank transfer.', href: '#give' },
-    { icon: ICONS.bank, title: 'Bank transfer', text: instructions ? 'Use the account details below and add your reference.' : 'Ask the church office for our account details.', href: instructions ? '#other-ways' : '/contact' },
-    { icon: ICONS.hand, title: 'In person', text: 'Give during any Sunday service or at the church office.', href: '/contact' },
+    { icon: ICONS.card, title: online ? tr('Give online') : tr('Pledge online'), text: online ? tr('Quick and secure through our payment provider.') : tr('Record your gift here, then complete it by bank transfer.'), href: '#give' },
+    { icon: ICONS.bank, title: tr('Bank transfer'), text: instructions ? tr('Use the account details below and add your reference.') : tr('Ask the church office for our account details.'), href: instructions ? '#other-ways' : '/contact' },
+    { icon: ICONS.hand, title: tr('In person'), text: tr('Give during any Sunday service or at the church office.'), href: '/contact' },
   ];
   return (
     <>
-      <Seo title="Give" description="Support the ministry and mission of the church." />
+      <Seo title={tr('Give')} description={tr('Support the ministry and mission of the church.')} />
       <PageHero
         overlap
-        crumbs={[{ to: '/', label: 'Home' }, { label: 'Give' }]}
-        title="Give with joy"
-        subtitle={settings?.homepage.givingCallToAction ?? 'Thank you for supporting the ministry and mission of the church.'}
+        crumbs={[{ to: '/', label: tr('Home') }, { label: tr('Give') }]}
+        title={tr('Give with joy')}
+        subtitle={settings?.homepage.givingCallToAction ?? tr('Thank you for supporting the ministry and mission of the church.')}
       >
         <figure className="mt-8 max-w-xl border-l-2 border-gold-400/70 pl-5">
-          <blockquote className="font-display text-lg leading-snug text-white/85">“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.”</blockquote>
-          <figcaption className="mt-2 text-xs font-semibold tracking-[0.16em] text-gold-400 uppercase">2 Corinthians 9:7</figcaption>
+          <blockquote className="font-display text-lg leading-snug text-white/85">{tr('“Each of you should give what you have decided in your heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.”')}</blockquote>
+          <figcaption className="mt-2 text-xs font-semibold tracking-[0.16em] text-gold-400 uppercase">{tr('2 Corinthians 9:7')}</figcaption>
         </figure>
       </PageHero>
 
@@ -89,15 +91,15 @@ export function GivingPage() {
       <section id="give" className="section scroll-mt-28">
         <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-5 xl:col-span-6">
-            <SectionLabel>General fund</SectionLabel>
-            <h2 className="mt-5 font-display text-4xl font-semibold tracking-[-0.03em] text-ink-950 sm:text-5xl">What your gift makes possible</h2>
-            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">Your gift to the general fund supports the whole life of the church throughout the year.</p>
+            <SectionLabel>{tr('General fund')}</SectionLabel>
+            <h2 className="mt-5 font-display text-4xl font-semibold tracking-[-0.03em] text-ink-950 sm:text-5xl">{tr('What your gift makes possible')}</h2>
+            <p className="mt-5 max-w-xl text-lg leading-relaxed text-slate-600">{tr('Your gift to the general fund supports the whole life of the church throughout the year.')}</p>
             <ul className="mt-10 grid gap-4 sm:grid-cols-2">
               {SUPPORTS.map((x, i) => (
                 <li key={x.title} className="rounded-[1.5rem] border border-slate-200 bg-white p-6">
                   <span className="font-display text-sm font-semibold tracking-[0.2em] text-brand-700">{String(i + 1).padStart(2, '0')}</span>
-                  <p className="mt-3 font-display text-lg font-semibold text-ink-950">{x.title}</p>
-                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{x.text}</p>
+                  <p className="mt-3 font-display text-lg font-semibold text-ink-950">{tr(x.title)}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-600">{tr(x.text)}</p>
                 </li>
               ))}
             </ul>
@@ -106,9 +108,9 @@ export function GivingPage() {
             <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink-950 p-2 lg:sticky lg:top-28">
               <Aurora />
               <div className="flex items-center justify-between gap-4 px-6 pt-5 pb-4 text-white">
-                <p className="font-display text-lg font-semibold">Give to the church</p>
+                <p className="font-display text-lg font-semibold">{tr('Give to the church')}</p>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs text-white/80 ring-1 ring-white/15">
-                  <GiveIcon d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9.5h-13z" /> {online ? 'Secure payment' : 'Pledge and transfer'}
+                  <GiveIcon d="M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v9.5h-13z" /> {online ? tr('Secure payment') : tr('Pledge and transfer')}
                 </span>
               </div>
               <div className="rounded-[1.6rem] bg-white p-6 sm:p-8">
@@ -123,13 +125,13 @@ export function GivingPage() {
       {(loading || error || (data?.items.length ?? 0) > 0) && (
         <section className="bg-slate-50 py-16 sm:py-24">
           <div className="container-page">
-            <SectionHead eyebrow="Campaigns" title="Give to a special project" size="md" />
+            <SectionHead eyebrow={tr('Campaigns')} title={tr('Give to a special project')} size="md" />
             {loading && <CampaignsSkeleton />}
             {error && <ErrorState error={error} onRetry={reload} />}
             <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
               {data?.items.map((c, i) => <Reveal key={c.id} delay={(i % 3) * 80} className="h-full"><CampaignCard c={c} /></Reveal>)}
             </div>
-            {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} label="campaigns" />}
+            {data && <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={setPage} label={tr('campaigns')} />}
           </div>
         </section>
       )}
@@ -141,28 +143,28 @@ export function GivingPage() {
             {instructions ? (
               <div id="other-ways" className="scroll-mt-28 rounded-[2rem] bg-slate-50 p-8 ring-1 ring-slate-200/70 sm:p-10">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink-950 text-gold-400"><GiveIcon d={ICONS.bank} /></span>
-                <h2 className="mt-5 font-display text-2xl font-semibold tracking-tight text-ink-950">Bank transfer and other ways</h2>
+                <h2 className="mt-5 font-display text-2xl font-semibold tracking-tight text-ink-950">{tr('Bank transfer and other ways')}</h2>
                 <Prose text={instructions} className="mt-4 [&_p]:text-slate-700" />
               </div>
             ) : (
               <div>
-                <SectionLabel>Questions</SectionLabel>
-                <h2 className="mt-5 font-display text-4xl font-semibold tracking-[-0.03em] text-ink-950">Giving, answered</h2>
-                <p className="mt-4 text-lg text-slate-600">Anything else? <Link to="/contact" className="link">Contact the church office</Link>.</p>
+                <SectionLabel>{tr('Questions')}</SectionLabel>
+                <h2 className="mt-5 font-display text-4xl font-semibold tracking-[-0.03em] text-ink-950">{tr('Giving, answered')}</h2>
+                <p className="mt-4 text-lg text-slate-600">{tr('Anything else?')} <Link to="/contact" className="link">{tr('Contact the church office')}</Link></p>
               </div>
             )}
           </Reveal>
           <Reveal delay={100} className="lg:col-span-7">
-            {instructions && <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink-950">Giving, answered</h2>}
+            {instructions && <h2 className="mb-2 font-display text-2xl font-semibold tracking-tight text-ink-950">{tr('Giving, answered')}</h2>}
             <div className="border-t border-slate-200">
-              <Faq q="Is giving online safe?">
+              <Faq q={tr('Is giving online safe?')}>
                 {online
-                  ? 'Yes. You complete your gift on our payment provider’s secure page. The church never sees your card or account details.'
-                  : 'Online payment is not switched on yet. When you pledge here we record your gift and give you a reference to use with your bank transfer.'}
+                  ? tr('Yes. You complete your gift on our payment provider’s secure page. The church never sees your card or account details.')
+                  : tr('Online payment is not switched on yet. When you pledge here we record your gift and give you a reference to use with your bank transfer.')}
               </Faq>
-              <Faq q="Will I get a receipt?">After you give you will see a confirmation with your reference number, which you can print. Completed online gifts get a receipt number.</Faq>
-              <Faq q="Can I give anonymously?">Yes. Tick “Give anonymously” and your name will not be shown with your gift.</Faq>
-              <Faq q="Can I give to a specific project?">Yes. Choose one of the campaigns above. Gifts to the general fund support every part of church life.</Faq>
+              <Faq q={tr('Will I get a receipt?')}>{tr('After you give you will see a confirmation with your reference number, which you can print. Completed online gifts get a receipt number.')}</Faq>
+              <Faq q={tr('Can I give anonymously?')}>{tr('Yes. Tick “Give anonymously” and your name will not be shown with your gift.')}</Faq>
+              <Faq q={tr('Can I give to a specific project?')}>{tr('Yes. Choose one of the campaigns above. Gifts to the general fund support every part of church life.')}</Faq>
             </div>
           </Reveal>
         </div>
@@ -176,6 +178,7 @@ interface CampaignDetail extends CampaignSummary {
 }
 
 export function CampaignPage() {
+  const { t: tr } = useT();
   const { slug } = useParams();
   const { data: c, error, loading, reload } = useApi<CampaignDetail>(`/public/campaigns/${slug}`);
   if (loading) return <div className="container-page"><BrandLoader /></div>;
@@ -185,20 +188,20 @@ export function CampaignPage() {
   return (
     <>
       <Seo title={c.title} description={c.summary} image={c.imageUrl} />
-      <PageHero crumbs={[{ to: '/', label: 'Home' }, { to: '/giving', label: 'Give' }, { label: c.title }]} title={c.title} subtitle={c.summary} size="sm" overlap={!!c.imageUrl}>
+      <PageHero crumbs={[{ to: '/', label: tr('Home') }, { to: '/giving', label: tr('Give') }, { label: c.title }]} title={c.title} subtitle={c.summary} size="sm" overlap={!!c.imageUrl}>
         {pct !== null && goal && (
           <div className="mt-10 max-w-xl">
             <div className="flex items-end justify-between gap-4">
               <p className="font-display text-4xl font-semibold tracking-tight sm:text-5xl">{formatMoney(c.raised!, c.currency)}</p>
               <p className="font-display text-lg font-semibold text-gold-400">{pct}%</p>
             </div>
-            <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${c.title} progress`}>
+            <div className="mt-4 h-3 overflow-hidden rounded-full bg-white/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={tr('Progress of {name}', { name: c.title })}>
               <div className="h-full rounded-full bg-gradient-to-r from-brand-600 to-gold-400" style={{ width: `${Math.max(pct, 2)}%` }} />
             </div>
-            <p className="mt-3 text-sm text-white/65">raised of {formatMoney(goal, c.currency)}{c.donors ? ` · ${c.donors} gifts` : ''}{c.endsAt ? ` · ${c.active ? 'ends' : 'ended'} ${formatDate(c.endsAt)}` : ''}</p>
+            <p className="mt-3 text-sm text-white/65">{[tr('raised of {goal}', { goal: formatMoney(goal, c.currency) }), c.donors && tr(c.donors === 1 ? '{n} gift' : '{n} gifts', { n: c.donors }), c.endsAt && tr(c.active ? 'Ends {date}' : 'Ended {date}', { date: formatDate(c.endsAt) })].filter(Boolean).join(' · ')}</p>
           </div>
         )}
-        {pct === null && c.endsAt && <p className="mt-6 text-sm text-white/70">{c.active ? 'Ends' : 'Ended'} {formatDate(c.endsAt)}</p>}
+        {pct === null && c.endsAt && <p className="mt-6 text-sm text-white/70">{tr(c.active ? 'Ends {date}' : 'Ended {date}', { date: formatDate(c.endsAt) })}</p>}
       </PageHero>
       <div className={`container-page relative z-10 grid gap-12 pb-16 sm:pb-24 lg:grid-cols-12 lg:gap-14 ${c.imageUrl ? '-mt-24 sm:-mt-28' : 'pt-16 sm:pt-24'}`}>
         <article className="min-w-0 lg:col-span-7">
@@ -212,12 +215,12 @@ export function CampaignPage() {
             {c.bankInstructions && (
               <section className="mt-12 rounded-[1.75rem] bg-slate-50 p-6 ring-1 ring-slate-200/70 sm:p-8">
                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-ink-950 text-gold-400"><GiveIcon d={ICONS.bank} /></span>
-                <h2 className="mt-4 font-display text-lg font-semibold text-ink-950">Bank transfer and other ways to give</h2>
+                <h2 className="mt-4 font-display text-lg font-semibold text-ink-950">{tr('Bank transfer and other ways to give')}</h2>
                 <Prose text={c.bankInstructions} className="mt-3 [&_p]:text-slate-700" />
               </section>
             )}
             <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="font-display text-sm font-semibold text-ink-950">Share this campaign</p>
+              <p className="font-display text-sm font-semibold text-ink-950">{tr('Share this campaign')}</p>
               <ShareButtons title={c.title} />
             </div>
           </div>
@@ -225,12 +228,12 @@ export function CampaignPage() {
         <aside className="lg:col-span-5">
           <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink-950 p-2 lg:sticky lg:top-28">
             <Aurora />
-            <p className="px-6 pt-5 pb-4 font-display text-lg font-semibold text-white">Give to this campaign</p>
+            <p className="px-6 pt-5 pb-4 font-display text-lg font-semibold text-white">{tr('Give to this campaign')}</p>
             <div className="rounded-[1.6rem] bg-white p-6 sm:p-8">
               {c.active ? (
                 <GiftForm campaignSlug={c.slug} currency={c.currency} />
               ) : (
-                <p className="rounded-2xl bg-slate-100 p-4 text-sm">This campaign is no longer accepting gifts. Thank you to everyone who gave. <Link className="link" to="/giving">See current campaigns</Link>.</p>
+                <p className="rounded-2xl bg-slate-100 p-4 text-sm">{tr('This campaign is no longer accepting gifts. Thank you to everyone who gave.')} <Link className="link" to="/giving">{tr('See current campaigns')}</Link></p>
               )}
             </div>
           </div>
@@ -243,6 +246,7 @@ export function CampaignPage() {
 const PRESETS = [500, 1000, 2500, 5000];
 
 function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency: string }) {
+  const { t: tr } = useT();
   const { data: options } = useApi<{ online: boolean }>('/public/giving/options');
   const [amount, setAmount] = useState('');
   const [busy, setBusy] = useState(false);
@@ -279,7 +283,7 @@ function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency:
       }
       setPledge({ txRef: res.txRef, receiptId: res.receiptId ?? res.txRef, instructions: res.instructions });
     } catch (err) {
-      setError(err instanceof ApiError ? (err.issues[0]?.message ?? err.message) : 'Could not start your gift. Please try again.');
+      setError(err instanceof ApiError ? (err.issues[0]?.message ?? err.message) : tr('Could not start your gift. Please try again.'));
     } finally {
       if (!redirecting) {
         busyRef.current = false;
@@ -291,10 +295,10 @@ function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency:
   if (pledge) {
     return (
       <div role="status" className="space-y-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-6 text-sm text-emerald-900">
-        <p className="font-semibold">Thank you! Your pledge has been recorded.</p>
-        <p>Reference: <strong>{pledge.txRef}</strong>. Please include this reference with your transfer.</p>
+        <p className="font-semibold">{tr('Thank you! Your pledge has been recorded.')}</p>
+        <p>{fill(tr('Reference: {ref}. Please include this reference with your transfer.'), { ref: <strong>{pledge.txRef}</strong> })}</p>
         {pledge.instructions && <Prose text={pledge.instructions} />}
-        <Link to={`/giving/receipt/${pledge.receiptId}`} className="link">View confirmation</Link>
+        <Link to={`/giving/receipt/${pledge.receiptId}`} className="link">{tr('View confirmation')}</Link>
       </div>
     );
   }
@@ -304,7 +308,7 @@ function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency:
      <fieldset disabled={busy} className="space-y-4">
       <FormAlert error={error} onDismiss={() => setError(null)} />
       <fieldset>
-        <legend className="label">Amount ({currency})</legend>
+        <legend className="label">{tr('Amount ({currency})', { currency })}</legend>
         <div className="mb-2 grid grid-cols-4 gap-2">
           {PRESETS.map((p) => (
             <button type="button" key={p} aria-pressed={amount === String(p)} onClick={() => setAmount(String(p))}
@@ -313,33 +317,33 @@ function GiftForm({ campaignSlug, currency }: { campaignSlug?: string; currency:
             </button>
           ))}
         </div>
-        <label htmlFor="gift-amount" className="sr-only">Other amount</label>
+        <label htmlFor="gift-amount" className="sr-only">{tr('Other amount')}</label>
         <input id="gift-amount" className="input" type="number" min={1} step="any" inputMode="decimal" required value={amount}
-          onChange={(e) => setAmount(e.target.value)} placeholder="Other amount" />
+          onChange={(e) => setAmount(e.target.value)} placeholder={tr('Other amount')} />
       </fieldset>
       <div>
-        <label className="label" htmlFor="gift-name">Name</label>
-        <input className="input" id="gift-name" name="donorName" autoComplete="name" placeholder="Your full name" maxLength={120} />
+        <label className="label" htmlFor="gift-name">{tr('Name')}</label>
+        <input className="input" id="gift-name" name="donorName" autoComplete="name" placeholder={tr('Your full name')} maxLength={120} />
       </div>
       <div>
-        <label className="label" htmlFor="gift-email">Email {options?.online ? '' : <span className="font-normal text-stone-500">(optional)</span>}</label>
+        <label className="label" htmlFor="gift-email">{tr('Email')} {options?.online ? '' : <span className="font-normal text-stone-500">{tr('(optional)')}</span>}</label>
         <input className="input" id="gift-email" name="donorEmail" type="email" autoComplete="email" placeholder="you@example.com" maxLength={200} />
       </div>
       <div>
-        <label className="label" htmlFor="gift-phone">Phone <span className="font-normal text-stone-500">(optional)</span></label>
+        <label className="label" htmlFor="gift-phone">{tr('Phone')} <span className="font-normal text-stone-500">{tr('(optional)')}</span></label>
         <input className="input" id="gift-phone" name="donorPhone" type="tel" autoComplete="tel" placeholder="+251 9XX XXX XXX" maxLength={50} />
       </div>
       <label className="flex items-center gap-2 text-sm">
-        <input type="checkbox" name="anonymous" /> Give anonymously
+        <input type="checkbox" name="anonymous" /> {tr('Give anonymously')}
       </label>
       <SubmitButton className="btn-primary w-full" pending={busy} disabled={!amount}
-        pendingLabel={options?.online ? 'Connecting to secure payment…' : 'Recording your pledge…'}>
-        {options?.online ? 'Continue to secure payment' : 'Pledge gift'}
+        pendingLabel={options?.online ? tr('Connecting to secure payment…') : tr('Recording your pledge…')}>
+        {options?.online ? tr('Continue to secure payment') : tr('Pledge gift')}
       </SubmitButton>
       <p className="text-xs text-stone-500">
         {options?.online
-          ? 'You will be taken to our payment provider to complete your gift securely. We never see your card or account details.'
-          : 'Your pledge is recorded and you will receive bank transfer instructions.'}
+          ? tr('You will be taken to our payment provider to complete your gift securely. We never see your card or account details.')
+          : tr('Your pledge is recorded and you will receive bank transfer instructions.')}
       </p>
      </fieldset>
     </form>
@@ -352,29 +356,30 @@ interface Receipt {
 }
 
 export function ReceiptPage() {
+  const { t: tr } = useT();
   const { receiptId } = useParams();
   const { data: r, error, loading, reload } = useApi<Receipt>(`/public/giving/receipt/${receiptId}`);
-  if (loading) return <div className="container-page"><BrandLoader label="Confirming your gift…" /></div>;
+  if (loading) return <div className="container-page"><BrandLoader label={tr('Confirming your gift…')} /></div>;
   if (error || !r) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
-  const heading = { COMPLETED: 'Thank you for your gift', PENDING: r.method === 'ONLINE' ? 'Your payment is being confirmed' : 'Thank you for your pledge', FAILED: 'Payment not completed', REFUNDED: 'Gift refunded' }[r.status];
+  const heading = { COMPLETED: tr('Thank you for your gift'), PENDING: r.method === 'ONLINE' ? tr('Your payment is being confirmed') : tr('Thank you for your pledge'), FAILED: tr('Payment not completed'), REFUNDED: tr('Gift refunded') }[r.status];
   return (
     <>
-      <Seo title="Gift confirmation" noindex />
+      <Seo title={tr('Gift confirmation')} noindex />
       <div className="container-page section">
         <div className="mx-auto max-w-xl rounded-[2rem] bg-white p-8 shadow-2xl shadow-ink-900/10 ring-1 ring-slate-200/70 sm:p-10">
           <h1 className="font-display text-3xl font-semibold tracking-tight text-ink-950">{heading}</h1>
           <dl className="mt-6 grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
-            <dt className="text-stone-500">Amount</dt><dd className="font-semibold">{formatMoney(r.amount, r.currency)}</dd>
-            {r.campaign && (<><dt className="text-stone-500">Campaign</dt><dd><Link className="link" to={`/giving/${r.campaign.slug}`}>{r.campaign.title}</Link></dd></>)}
-            {r.donorName && (<><dt className="text-stone-500">Name</dt><dd>{r.donorName}</dd></>)}
-            <dt className="text-stone-500">Date</dt><dd>{formatDate(r.date)}</dd>
-            <dt className="text-stone-500">Reference</dt><dd className="font-mono">{r.txRef}</dd>
-            {r.receiptNumber && (<><dt className="text-stone-500">Receipt no.</dt><dd className="font-mono">{r.receiptNumber}</dd></>)}
+            <dt className="text-stone-500">{tr('Amount')}</dt><dd className="font-semibold">{formatMoney(r.amount, r.currency)}</dd>
+            {r.campaign && (<><dt className="text-stone-500">{tr('Campaign')}</dt><dd><Link className="link" to={`/giving/${r.campaign.slug}`}>{r.campaign.title}</Link></dd></>)}
+            {r.donorName && (<><dt className="text-stone-500">{tr('Name')}</dt><dd>{r.donorName}</dd></>)}
+            <dt className="text-stone-500">{tr('Date')}</dt><dd>{formatDate(r.date)}</dd>
+            <dt className="text-stone-500">{tr('Reference')}</dt><dd className="font-mono">{r.txRef}</dd>
+            {r.receiptNumber && (<><dt className="text-stone-500">{tr('Receipt no.')}</dt><dd className="font-mono">{r.receiptNumber}</dd></>)}
           </dl>
           {r.instructions && <Prose text={r.instructions} className="mt-6 rounded-2xl bg-slate-50 p-5 text-sm" />}
-          {r.status === 'PENDING' && r.method === 'ONLINE' && <button className="btn-secondary mt-6" onClick={reload}>Check again</button>}
-          {r.status === 'FAILED' && <Link className="btn-primary mt-6" to={r.campaign ? `/giving/${r.campaign.slug}` : '/giving'}>Try again</Link>}
-          {r.status === 'COMPLETED' && <button className="btn-secondary mt-6" onClick={() => window.print()}>Print receipt</button>}
+          {r.status === 'PENDING' && r.method === 'ONLINE' && <button className="btn-secondary mt-6" onClick={reload}>{tr('Check again')}</button>}
+          {r.status === 'FAILED' && <Link className="btn-primary mt-6" to={r.campaign ? `/giving/${r.campaign.slug}` : '/giving'}>{tr('Try again')}</Link>}
+          {r.status === 'COMPLETED' && <button className="btn-secondary mt-6" onClick={() => window.print()}>{tr('Print receipt')}</button>}
         </div>
       </div>
     </>

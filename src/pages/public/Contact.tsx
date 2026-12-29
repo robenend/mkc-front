@@ -6,7 +6,7 @@ import { Seo } from '../../components/Seo';
 import { SubmissionForm } from '../../components/SubmissionForm';
 import { Aurora, PageHero, PillButton, Reveal, SectionLabel } from '../../components/modern';
 import { MapEmbed } from '../../components/ui';
-import { useI18n } from '../../lib/i18n';
+import { useI18n, useT } from '../../lib/i18n';
 import { useSite } from '../../lib/site';
 
 type Tab = 'message' | 'volunteer' | 'prayer';
@@ -61,6 +61,7 @@ function InfoItem({ icon, label, children, action, className = '' }: { icon: Rea
 }
 
 export default function ContactPage() {
+  const { t: tr } = useT();
   const { t } = useI18n();
   const { settings } = useSite();
   const { hash } = useLocation();
@@ -83,24 +84,24 @@ export default function ContactPage() {
   const mapQuery = hasMap ? `${org?.latitude},${org?.longitude}` : org?.address;
   const cards = [
     (org?.address || org?.poBox) && (
-      <InfoItem key="loc" icon={ICONS.location} label="Visit us"
-        action={mapQuery ? { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`, text: 'Get directions', external: true } : undefined}>
+      <InfoItem key="loc" icon={ICONS.location} label={tr('Visit us')}
+        action={mapQuery ? { href: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`, text: tr('Get directions'), external: true } : undefined}>
         {org?.address && <p>{org.address}</p>}
-        {org?.poBox && <p className="text-[0.9375rem] font-medium text-slate-600">P.O. Box {org.poBox}</p>}
+        {org?.poBox && <p className="text-[0.9375rem] font-medium text-slate-600">{tr('P.O. Box {n}', { n: org.poBox })}</p>}
       </InfoItem>
     ),
     phones.length > 0 && (
-      <InfoItem key="phone" icon={ICONS.phone} label="Call us" action={{ href: `tel:${phones[0].replace(/\s+/g, '')}`, text: 'Call now' }}>
+      <InfoItem key="phone" icon={ICONS.phone} label={tr('Call us')} action={{ href: `tel:${phones[0].replace(/\s+/g, '')}`, text: tr('Call now') }}>
         {phones.map((p) => <p key={p}><a className="hover:text-brand-700" href={`tel:${p.replace(/\s+/g, '')}`}>{p}</a></p>)}
       </InfoItem>
     ),
     emails.length > 0 && (
-      <InfoItem key="email" icon={ICONS.email} label="Email us" action={{ href: `mailto:${emails[0]}`, text: 'Write to us' }}>
+      <InfoItem key="email" icon={ICONS.email} label={tr('Email us')} action={{ href: `mailto:${emails[0]}`, text: tr('Write to us') }}>
         {emails.map((e) => <p key={e}><a className="hover:text-brand-700" href={`mailto:${e}`}>{e}</a></p>)}
       </InfoItem>
     ),
     org?.officeHours && (
-      <InfoItem key="hours" icon={ICONS.clock} label="Office hours" action={{ href: '#contact-form', text: 'Send a message' }}>
+      <InfoItem key="hours" icon={ICONS.clock} label={tr('Office hours')} action={{ href: '#contact-form', text: tr('Send a message') }}>
         {/* "Monday – Friday, 8:30 AM – 5:00 PM" reads best as days on one line, times on the next. */}
         {org.officeHours.split(/,\s*(?=\d)/).map((line, i, all) => <p key={i} className={all.length > 1 ? 'whitespace-nowrap' : ''}>{line}</p>)}
       </InfoItem>
@@ -118,8 +119,8 @@ export default function ContactPage() {
 
   return (
     <>
-      <Seo title="Contact" description={`Get in touch with ${org?.name ?? 'the church'}: location, phone, email and service times.`} />
-      <PageHero overlap eyebrow={t('getInTouch')} title="Contact us" subtitle="We would be glad to hear from you. Visit, call, write or send us a message." />
+      <Seo title={tr('Contact')} description={tr('Get in touch with {church}: location, phone, email and service times.', { church: org?.name ?? tr('the church') })} />
+      <PageHero overlap eyebrow={t('getInTouch')} title={tr('Contact us')} subtitle={tr('We would be glad to hear from you. Visit, call, write or send us a message.')} />
 
       {cards.length > 0 && (
         <section className="container-page relative z-10 -mt-20 sm:-mt-24">
@@ -132,21 +133,21 @@ export default function ContactPage() {
       <section id="contact-form" className="container-page section scroll-mt-24">
         <div className={`grid gap-8 ${hasAside ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : 'mx-auto max-w-3xl'}`}>
           <div className="rounded-[2rem] bg-white p-6 ring-1 ring-slate-200/80 sm:p-10">
-            <SectionLabel>Write to us</SectionLabel>
-            <h2 className="mt-5 font-display text-3xl font-semibold tracking-[-0.02em] text-ink-950 sm:text-4xl">How can we help?</h2>
-            <div role="tablist" aria-label="Choose a form" className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1">
+            <SectionLabel>{tr('Write to us')}</SectionLabel>
+            <h2 className="mt-5 font-display text-3xl font-semibold tracking-[-0.02em] text-ink-950 sm:text-4xl">{tr('How can we help?')}</h2>
+            <div role="tablist" aria-label={tr('Choose a form')} className="mt-6 grid grid-cols-3 gap-1 rounded-2xl bg-slate-100 p-1">
               {TABS.map((x) => (
                 <button key={x.key} role="tab" type="button" id={`tab-${x.key}`} aria-selected={tab === x.key} aria-controls="contact-panel"
                   onClick={() => setTab(x.key)}
                   className={`rounded-xl px-2 py-2.5 font-display text-xs leading-tight font-medium transition-colors sm:px-4 sm:text-sm ${
                     tab === x.key ? 'bg-ink-950 text-white shadow-sm' : 'text-slate-600 hover:text-ink-900'
                   }`}>
-                  {x.label}
+                  {tr(x.label)}
                 </button>
               ))}
             </div>
             <div id="contact-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="mt-6">
-              <p className="mb-6 text-slate-600">{active.intro}</p>
+              <p className="mb-6 text-slate-600">{tr(active.intro)}</p>
               {tab === 'message' && <SubmissionForm key="c" type="CONTACT" />}
               {tab === 'volunteer' && <SubmissionForm key="v" type="VOLUNTEER" />}
               {tab === 'prayer' && <SubmissionForm key="p" type="PRAYER" />}
@@ -163,7 +164,7 @@ export default function ContactPage() {
                     {services.map((s, i) => (
                       <li key={i} className="flex items-baseline justify-between gap-4 py-3">
                         <span>
-                          <span className="font-semibold">{s.day}</span>
+                          <span className="font-semibold">{tr(s.day)}</span>
                           {s.label && <span className="block text-sm text-white/70">{s.label}</span>}
                         </span>
                         <span className="font-display text-lg font-semibold whitespace-nowrap">{serviceTime(s.time)}</span>
@@ -174,13 +175,13 @@ export default function ContactPage() {
               )}
               {hasMap && (
                 <div className="overflow-hidden rounded-[2rem]">
-                  <MapEmbed lat={org?.latitude} lng={org?.longitude} title={`Map to ${org?.name ?? 'the church'}`} />
+                  <MapEmbed lat={org?.latitude} lng={org?.longitude} title={tr('Map to {church}', { church: org?.name ?? tr('the church') })} />
                 </div>
               )}
               {hasSocial && (
                 <div className="rounded-[2rem] bg-slate-50 p-7 ring-1 ring-slate-200/70">
-                  <h2 className="font-display text-lg font-semibold text-ink-900">Follow us</h2>
-                  <p className="mt-1 mb-4 text-sm text-slate-600">Sermons, announcements and live services.</p>
+                  <h2 className="font-display text-lg font-semibold text-ink-900">{tr('Follow us')}</h2>
+                  <p className="mt-1 mb-4 text-sm text-slate-600">{tr('Sermons, announcements and live services.')}</p>
                   <SocialLinks tone="light" />
                 </div>
               )}
@@ -194,16 +195,16 @@ export default function ContactPage() {
           <div className="relative isolate grid overflow-hidden rounded-[2.5rem] text-white md:grid-cols-2">
             <Aurora tone="brand" />
             <div className="p-8 sm:p-12">
-              <SectionLabel light>Give</SectionLabel>
-              <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Support our ministry</h2>
-              <p className="mt-3 max-w-md text-white/75">Your gift supports worship, outreach and community programs.</p>
+              <SectionLabel light>{tr('Give')}</SectionLabel>
+              <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{tr('Support our ministry')}</h2>
+              <p className="mt-3 max-w-md text-white/75">{tr('Your gift supports worship, outreach and community programs.')}</p>
               <Link to="/giving" className="mt-8 inline-block"><PillButton>{t('giveNow')}</PillButton></Link>
             </div>
             <div className="border-t border-white/10 p-8 sm:p-12 md:border-t-0 md:border-l">
-              <SectionLabel light>Serve</SectionLabel>
-              <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-4xl">Become a volunteer</h2>
-              <p className="mt-3 max-w-md text-white/75">Use your gifts to serve the church family and the community around us.</p>
-              <Link to="/contact#volunteer" className="mt-8 inline-flex rounded-full border border-white/30 px-6 py-3 font-display text-sm font-semibold transition hover:border-white hover:bg-white/10">Offer to serve</Link>
+              <SectionLabel light>{tr('Serve')}</SectionLabel>
+              <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{tr('Become a volunteer')}</h2>
+              <p className="mt-3 max-w-md text-white/75">{tr('Use your gifts to serve the church family and the community around us.')}</p>
+              <Link to="/contact#volunteer" className="mt-8 inline-flex rounded-full border border-white/30 px-6 py-3 font-display text-sm font-semibold transition hover:border-white hover:bg-white/10">{tr('Offer to serve')}</Link>
             </div>
           </div>
         </Reveal>

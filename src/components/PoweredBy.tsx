@@ -1,3 +1,4 @@
+import { useT } from '../lib/i18n';
 /**
  * "Powered by Plexsol Technologies" credit. The mark is drawn inline (from
  * plexsol.com's logo); the wordmark is their white PNG, darkened with a CSS
@@ -5,6 +6,7 @@
  */
 export function PoweredBy({ tone = 'dark', className = '' }: { tone?: 'dark' | 'light'; className?: string }) {
   const onDark = tone === 'dark';
+  const { t } = useT();
   return (
     <a
       href="https://plexsol.com"
@@ -16,7 +18,7 @@ export function PoweredBy({ tone = 'dark', className = '' }: { tone?: 'dark' | '
         onDark ? 'text-white/45 hover:text-white/80' : 'text-slate-400 hover:text-slate-600'
       } ${className}`}
     >
-      <span aria-hidden="true">Powered by</span>
+      <span aria-hidden="true">{t('Powered by')}</span>
       <span aria-hidden="true" className="inline-flex items-center gap-[0.3rem] opacity-80 transition-opacity group-hover:opacity-100">
         <svg viewBox="0 0 160 206.5" className="h-3.5 w-auto">
           <g fill="#F15B2A">

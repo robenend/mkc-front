@@ -7,8 +7,8 @@ import { SocialLinks } from '../../components/Layout';
 import { Seo } from '../../components/Seo';
 import { ErrorState, Img, MapEmbed, Prose } from '../../components/ui';
 import { useApi } from '../../lib/api';
-import { formatClock, formatDate, formatMoney, serviceTime } from '../../lib/format';
-import { useI18n } from '../../lib/i18n';
+import { formatClock, formatDate, formatMoney, serviceTime, locale } from '../../lib/format';
+import { useI18n, useT } from '../../lib/i18n';
 import { videoEmbedUrl } from '../../lib/safeUrl';
 import { useSite } from '../../lib/site';
 
@@ -72,6 +72,7 @@ export default function Home() {
 /* ── Hero ──────────────────────────────────────────────────────────────────────────────────── */
 
 function Hero({ services }: { services: ServiceTime[] }) {
+  const { t: tr } = useT();
   useDarkHero();
   const { t } = useI18n();
   const { settings } = useSite();
@@ -123,7 +124,7 @@ function Hero({ services }: { services: ServiceTime[] }) {
             <ul className="mt-12 flex flex-wrap gap-x-8 gap-y-4 border-t border-white/10 pt-6">
               {services.slice(0, 4).map((s, i) => (
                 <li key={i}>
-                  <p className="text-[0.6875rem] font-semibold tracking-[0.16em] text-white/45 uppercase">{s.day}</p>
+                  <p className="text-[0.6875rem] font-semibold tracking-[0.16em] text-white/45 uppercase">{s.day && tr(s.day)}</p>
                   <p className="mt-1 font-display text-lg font-semibold">{serviceTime(s.time)}</p>
                   {s.label && <p className="text-xs text-white/55">{s.label}</p>}
                 </li>
@@ -182,6 +183,7 @@ function nextOccurrence(s: ServiceTime, now: Date): Date | null {
 
 /** Glass card with a live countdown to the next service. Hidden when the times can't be read. */
 function NextService({ services }: { services: ServiceTime[] }) {
+  const { t: tr } = useT();
   const { t } = useI18n();
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
@@ -215,7 +217,7 @@ function NextService({ services }: { services: ServiceTime[] }) {
           </span>
           {live ? t('happeningNow') : t('nextService')}
         </p>
-        <p className="text-xs text-white/50">{upcoming.s.day}</p>
+        <p className="text-xs text-white/50">{upcoming.s.day && tr(upcoming.s.day)}</p>
       </div>
       <p className="mt-4 font-display text-3xl font-semibold tracking-tight sm:text-4xl">{serviceTime(upcoming.s.time)}</p>
       {upcoming.s.label && <p className="mt-1 text-sm text-white/65">{upcoming.s.label}</p>}
@@ -505,6 +507,7 @@ function Sermons({ items }: { items: SermonSummary[] }) {
 /* ── Events ───────────────────────────────────────────────────────────────────────────────── */
 
 function Events({ items }: { items: EventSummary[] }) {
+  const { t: tr } = useT();
   const { t } = useI18n();
   return (
     <section className="py-20 sm:py-28">
@@ -518,15 +521,15 @@ function Events({ items }: { items: EventSummary[] }) {
                 <Link to={`/events/${e.slug}`} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-5 py-7 sm:gap-10 sm:py-9">
                   <div className="w-20 sm:w-28">
                     <p className="font-display text-5xl leading-none font-semibold tracking-[-0.04em] text-ink-950 transition-colors group-hover:text-brand-700 sm:text-7xl">{String(d.getDate()).padStart(2, '0')}</p>
-                    <p className="mt-2 text-xs font-semibold tracking-[0.16em] text-slate-500 uppercase">{d.toLocaleString(undefined, { month: 'short', year: 'numeric' })}</p>
+                    <p className="mt-2 text-xs font-semibold tracking-[0.16em] text-slate-500 uppercase">{d.toLocaleString(locale(), { month: 'short', year: 'numeric' })}</p>
                   </div>
                   <div className="min-w-0">
                     <h3 className="font-display text-xl font-semibold tracking-tight text-ink-950 transition-transform duration-300 group-hover:translate-x-1 sm:text-3xl">
                       {e.title}
-                      {e.cancelled && <span className="badge ml-3 bg-red-100 align-middle text-red-800">Cancelled</span>}
+                      {e.cancelled && <span className="badge ml-3 bg-red-100 align-middle text-red-800">{tr('Cancelled')}</span>}
                     </h3>
                     <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-500 sm:text-base">
-                      <span className="inline-flex items-center gap-1.5"><ClockIcon className="h-4 w-4 text-brand-700" />{d.toLocaleString(undefined, { weekday: 'long' })}, {formatClock(d)}</span>
+                      <span className="inline-flex items-center gap-1.5"><ClockIcon className="h-4 w-4 text-brand-700" />{d.toLocaleString(locale(), { weekday: 'long' })}, {formatClock(d)}</span>
                       {e.location && <span className="inline-flex items-center gap-1.5"><PinIcon className="h-4 w-4 text-brand-700" />{e.location}</span>}
                     </p>
                   </div>
@@ -549,6 +552,7 @@ function Events({ items }: { items: EventSummary[] }) {
 /* ── Campaigns ────────────────────────────────────────────────────────────────────────────── */
 
 function Campaigns({ items }: { items: CampaignSummary[] }) {
+  const { t: tr } = useT();
   const { t } = useI18n();
   const { settings } = useSite();
   if (items.length === 0) {
@@ -561,7 +565,7 @@ function Campaigns({ items }: { items: CampaignSummary[] }) {
               <div>
                 <p className="font-display text-xs font-semibold tracking-[0.2em] text-gold-400 uppercase">{t('supportMission')}</p>
                 <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight sm:text-5xl">{t('giving')}</h2>
-                <p className="mt-4 max-w-xl text-lg text-white/75">{settings?.homepage.givingCallToAction || 'Your generosity supports the ministry and mission of the church.'}</p>
+                <p className="mt-4 max-w-xl text-lg text-white/75">{settings?.homepage.givingCallToAction || tr('Your generosity supports the ministry and mission of the church.')}</p>
               </div>
               <Link to="/giving" className="btn-light shrink-0 px-7 py-3.5">{t('giveNow')} <ArrowIcon /></Link>
             </div>
@@ -594,11 +598,11 @@ function Campaigns({ items }: { items: CampaignSummary[] }) {
                             <p className="font-display text-3xl font-semibold tracking-tight text-ink-950">{formatMoney(c.raised!, c.currency)}</p>
                             <p className="font-display text-sm font-semibold text-brand-700">{pct}%</p>
                           </div>
-                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${c.title} progress`}>
+                          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={tr('Progress of {name}', { name: c.title })}>
                             <div className="h-full rounded-full bg-gradient-to-r from-brand-700 via-brand-600 to-gold-400" style={{ width: `${Math.max(pct, 2)}%` }} />
                           </div>
                           <p className="mt-3 text-sm text-slate-500">
-                            of {formatMoney(goal, c.currency)}{c.endsAt && <> · ends {formatDate(c.endsAt)}</>}
+                            {[tr('of {goal}', { goal: formatMoney(goal, c.currency) }), c.endsAt && tr('Ends {date}', { date: formatDate(c.endsAt) })].filter(Boolean).join(' · ')}
                           </p>
                         </>
                       )}
@@ -668,6 +672,7 @@ function News({ items }: { items: NewsSummary[] }) {
 /* ── Closing invitation ───────────────────────────────────────────────────────────────────── */
 
 function Invitation() {
+  const { t: tr } = useT();
   const { t } = useI18n();
   const { settings } = useSite();
   const org = settings?.organization;
@@ -704,7 +709,7 @@ function Invitation() {
               <div className="space-y-4">
                 {hasMap && (
                   <div className="overflow-hidden rounded-[1.75rem] ring-1 ring-white/15">
-                    <MapEmbed lat={org!.latitude!} lng={org!.longitude!} title={`Map to ${org!.name}`} />
+                    <MapEmbed lat={org!.latitude!} lng={org!.longitude!} title={tr('Map to {church}', { church: org!.name })} />
                   </div>
                 )}
                 <div className={`grid gap-3 ${hasMap ? 'sm:grid-cols-2' : ''}`}>

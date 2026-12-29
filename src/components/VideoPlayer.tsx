@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { parseVideo } from '../lib/video';
 import { Placeholder, PlayIcon } from './modern';
+import { useT } from '../lib/i18n';
 
 const AUTOPLAY: Partial<Record<string, [string, string]>> = {
   youtube: ['autoplay', '1'], vimeo: ['autoplay', '1'], dailymotion: ['autoplay', '1'], facebook: ['autoplay', 'true'],
@@ -11,6 +12,7 @@ const AUTOPLAY: Partial<Record<string, [string, string]>> = {
  * provider's player only when pressed, so pages stay fast and nothing is sent to the provider until then.
  */
 export function VideoPlayer({ url, title, poster, className = '' }: { url?: string | null; title: string; poster?: string | null; className?: string }) {
+  const { t: tr } = useT();
   const [playing, setPlaying] = useState(false);
   const v = parseVideo(url);
   if (!v) return null;
@@ -21,7 +23,7 @@ export function VideoPlayer({ url, title, poster, className = '' }: { url?: stri
     return (
       <div className={frame}>
         <video controls preload="metadata" playsInline poster={image ?? undefined} className="absolute inset-0 h-full w-full bg-black object-contain" src={v.src}>
-          <a href={v.src}>Download the video</a>
+          <a href={v.src}>{tr('Download the video')}</a>
         </video>
       </div>
     );
@@ -35,7 +37,7 @@ export function VideoPlayer({ url, title, poster, className = '' }: { url?: stri
       <div className={frame}>
         <iframe
           src={src.toString()}
-          title={`Video: ${title}`}
+          title={tr('Video: {title}', { title })}
           className={v.vertical ? 'absolute inset-y-0 left-1/2 h-full aspect-[9/16] -translate-x-1/2 bg-black' : 'absolute inset-0 h-full w-full'}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
           allowFullScreen
@@ -47,7 +49,7 @@ export function VideoPlayer({ url, title, poster, className = '' }: { url?: stri
   }
 
   return (
-    <button type="button" onClick={() => setPlaying(true)} className={`group ${frame} block text-left`} aria-label={`Play video: ${title}`}>
+    <button type="button" onClick={() => setPlaying(true)} className={`group ${frame} block text-left`} aria-label={tr('Play video: {title}', { title })}>
       {image ? (
         <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
       ) : (
@@ -61,7 +63,7 @@ export function VideoPlayer({ url, title, poster, className = '' }: { url?: stri
         </span>
       </span>
       <span className="absolute bottom-4 left-4 rounded-full bg-black/40 px-3 py-1 text-xs font-medium text-white/90 backdrop-blur-md sm:bottom-6 sm:left-6">
-        Plays from {v.label}
+        {tr('Plays from {site}', { site: v.label })}
       </span>
     </button>
   );

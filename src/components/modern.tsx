@@ -1,5 +1,6 @@
 import { createContext, CSSProperties, ReactNode, useContext, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
+import { useT } from '../lib/i18n';
 
 /*
  * Building blocks of the public site's design: dark heroes with drifting light, fade-in on scroll,
@@ -99,6 +100,7 @@ export function PageHero({
   back?: { to: string; label: string }; crumbs?: { to?: string; label: string }[];
   image?: string | null; imageAlt?: string | null; size?: 'md' | 'sm';
 }) {
+  const { t: tr } = useT();
   useDarkHero();
   return (
     <section className="relative isolate overflow-hidden rounded-b-[2rem] bg-ink-950 text-white sm:rounded-b-[2.5rem]">
@@ -117,7 +119,7 @@ export function PageHero({
       <div className={`container-page pt-32 sm:pt-40 ${overlap ? 'pb-32 sm:pb-40' : size === 'sm' ? 'pb-12 sm:pb-16' : 'pb-14 sm:pb-24'}`}>
         <Reveal className="is-in">
           {crumbs ? (
-            <nav aria-label="Breadcrumb">
+            <nav aria-label={tr('Breadcrumb')}>
               <ol className="flex flex-wrap items-center gap-x-2 gap-y-1 font-display text-xs font-medium text-white/55">
                 {crumbs.map((c, i) => (
                   <li key={i} className="flex items-center gap-2">
@@ -296,6 +298,7 @@ export function FilterPills<V extends string>({ value, onChange, options, label,
 /* ── Sharing and neighbours ───────────────────────────────────────────────────────────────── */
 
 export function ShareButtons({ title, light }: { title: string; light?: boolean }) {
+  const { t: tr } = useT();
   const [copied, setCopied] = useState(false);
   const url = typeof window !== 'undefined' ? window.location.href : '';
   const copy = async () => {
@@ -304,10 +307,10 @@ export function ShareButtons({ title, light }: { title: string; light?: boolean 
   const btn = `inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition ${light ? 'bg-white/10 text-white/85 ring-1 ring-white/10 hover:bg-white hover:text-ink-950' : 'bg-slate-100 text-slate-700 hover:bg-ink-950 hover:text-white'}`;
   return (
     <div className="flex flex-wrap gap-2">
-      <button type="button" onClick={copy} className={btn} aria-live="polite">{copied ? 'Link copied' : 'Copy link'}</button>
+      <button type="button" onClick={copy} className={btn} aria-live="polite">{copied ? tr('Link copied') : tr('Copy link')}</button>
       <a className={btn} href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`} target="_blank" rel="noreferrer">Facebook</a>
       <a className={btn} href={`https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(title)}`} target="_blank" rel="noreferrer">Telegram</a>
-      <a className={btn} href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`}><MailIcon className="h-3.5 w-3.5" /> Email</a>
+      <a className={btn} href={`mailto:?subject=${encodeURIComponent(title)}&body=${encodeURIComponent(url)}`}><MailIcon className="h-3.5 w-3.5" /> {tr('Email')}</a>
     </div>
   );
 }

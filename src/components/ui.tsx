@@ -82,7 +82,7 @@ export function Img({ src, alt, className = '', eager }: { src?: string | null; 
 }
 
 /** Fills `{name}` slots in a translated sentence with React nodes (e.g. bold numbers). */
-function fill(text: string, nodes: Record<string, ReactNode>) {
+export function fill(text: string, nodes: Record<string, ReactNode>) {
   return text.split(/(\{\w+\})/).map((part, i) => {
     const key = part.match(/^\{(\w+)\}$/)?.[1];
     return <Fragment key={i}>{key && key in nodes ? nodes[key] : part}</Fragment>;

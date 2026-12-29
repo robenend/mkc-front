@@ -1,8 +1,9 @@
 import { Link } from 'react-router';
-import { formatClock, formatDate, formatMoney } from '../lib/format';
+import { formatClock, formatDate, formatMoney, locale } from '../lib/format';
 import { videoThumb } from '../lib/video';
 import { ArrowIcon, ClockIcon, MailIcon, PhoneIcon, PinIcon, Placeholder, PlayIcon } from './modern';
 import { Img } from './ui';
+import { useT, translate } from '../lib/i18n';
 
 type Ref = { name: string; slug: string } | null;
 /** A preacher; invited guests carry where they serve. */
@@ -11,7 +12,7 @@ export type SpeakerRef = { name: string; slug: string; title?: string | null; gu
 /** "Pastor Abebe" or "Pastor Abebe (guest, MKC Bole)". */
 export function speakerLine(s?: SpeakerRef) {
   if (!s) return null;
-  return s.guest ? `${s.name} (guest${s.affiliation ? `, ${s.affiliation}` : ''})` : s.name;
+  return s.guest ? `${s.name} (${[translate('guest'), s.affiliation].filter(Boolean).join(', ')})` : s.name;
 }
 
 export interface SermonSummary {
@@ -46,6 +47,7 @@ export function sermonThumb(s: SermonSummary) {
 
 /** Video-style tile with a play button, then title, scripture and preacher. */
 export function SermonCard({ s }: { s: SermonSummary }) {
+  const { t: tr } = useT();
   const thumb = sermonThumb(s);
   return (
     <Link to={`/sermons/${s.slug}`} className="group flex flex-col">
@@ -63,8 +65,8 @@ export function SermonCard({ s }: { s: SermonSummary }) {
         </span>
         {s.category && <span className="absolute top-4 left-4 rounded-full bg-gold-400 px-3 py-1 font-display text-[0.6875rem] font-bold tracking-wide text-ink-950">{s.category.name}</span>}
         <span className="absolute right-4 bottom-4 flex gap-1.5">
-          {s.audioUrl && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white backdrop-blur-md">Audio</span>}
-          {s.videoUrl && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white backdrop-blur-md">Video</span>}
+          {s.audioUrl && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white backdrop-blur-md">{tr('Audio')}</span>}
+          {s.videoUrl && <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[0.6875rem] font-semibold text-white backdrop-blur-md">{tr('Video')}</span>}
         </span>
       </div>
       <div className="pt-5">
@@ -78,18 +80,19 @@ export function SermonCard({ s }: { s: SermonSummary }) {
 
 /** Compact event card: dark date block, title, time and place. */
 export function EventCard({ e }: { e: EventSummary }) {
+  const { t: tr } = useT();
   const d = new Date(e.startsAt);
   return (
     <Link to={`/events/${e.slug}`} className="group flex items-center gap-5 rounded-[1.75rem] bg-white p-4 ring-1 ring-slate-200/80 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-ink-900/10 sm:p-5">
       <div className="flex w-20 shrink-0 flex-col items-center justify-center rounded-2xl bg-ink-950 py-3 text-white sm:w-24" aria-hidden>
-        <span className="text-[0.6875rem] font-semibold tracking-[0.16em] text-gold-400 uppercase">{d.toLocaleString(undefined, { month: 'short' })}</span>
+        <span className="text-[0.6875rem] font-semibold tracking-[0.16em] text-gold-400 uppercase">{d.toLocaleString(locale(), { month: 'short' })}</span>
         <span className="font-display text-3xl leading-none font-semibold tracking-tight sm:text-4xl">{d.getDate()}</span>
-        <span className="mt-1 text-[0.625rem] tracking-wider text-white/50 uppercase">{d.toLocaleString(undefined, { weekday: 'short' })}</span>
+        <span className="mt-1 text-[0.625rem] tracking-wider text-white/50 uppercase">{d.toLocaleString(locale(), { weekday: 'short' })}</span>
       </div>
       <div className="min-w-0 flex-1">
         <h3 className="font-display text-lg leading-snug font-semibold text-ink-950 transition-colors group-hover:text-brand-700">
           {e.title}
-          {e.cancelled && <span className="badge ml-2 bg-red-100 align-middle text-red-800">Cancelled</span>}
+          {e.cancelled && <span className="badge ml-2 bg-red-100 align-middle text-red-800">{tr('Cancelled')}</span>}
         </h3>
         <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500">
           <span className="inline-flex items-center gap-1.5"><ClockIcon className="h-4 w-4 text-brand-700" /><time dateTime={e.startsAt}>{formatClock(d)}</time></span>
@@ -106,20 +109,21 @@ export function EventCard({ e }: { e: EventSummary }) {
 
 /** Large editorial row for event listings: big date, title, time and place, arrow. */
 export function EventRow({ e }: { e: EventSummary }) {
+  const { t: tr } = useT();
   const d = new Date(e.startsAt);
   return (
     <Link to={`/events/${e.slug}`} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-5 py-7 sm:gap-10 sm:py-9">
       <div className="w-20 sm:w-28">
         <p className="font-display text-5xl leading-none font-semibold tracking-[-0.04em] text-ink-950 transition-colors group-hover:text-brand-700 sm:text-7xl">{String(d.getDate()).padStart(2, '0')}</p>
-        <p className="mt-2 text-xs font-semibold tracking-[0.16em] text-slate-500 uppercase">{d.toLocaleString(undefined, { month: 'short', year: 'numeric' })}</p>
+        <p className="mt-2 text-xs font-semibold tracking-[0.16em] text-slate-500 uppercase">{d.toLocaleString(locale(), { month: 'short', year: 'numeric' })}</p>
       </div>
       <div className="min-w-0">
         <h3 className="font-display text-xl font-semibold tracking-tight text-ink-950 transition-transform duration-300 group-hover:translate-x-1 sm:text-3xl">
           {e.title}
-          {e.cancelled && <span className="badge ml-3 bg-red-100 align-middle text-red-800">Cancelled</span>}
+          {e.cancelled && <span className="badge ml-3 bg-red-100 align-middle text-red-800">{tr('Cancelled')}</span>}
         </h3>
         <p className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-slate-500 sm:text-base">
-          <span className="inline-flex items-center gap-1.5"><ClockIcon className="h-4 w-4 text-brand-700" />{d.toLocaleString(undefined, { weekday: 'long' })}, {formatClock(d)}</span>
+          <span className="inline-flex items-center gap-1.5"><ClockIcon className="h-4 w-4 text-brand-700" />{d.toLocaleString(locale(), { weekday: 'long' })}, {formatClock(d)}</span>
           {e.location && <span className="inline-flex items-center gap-1.5"><PinIcon className="h-4 w-4 text-brand-700" />{e.location}</span>}
         </p>
         {e.summary && <p className="mt-2 line-clamp-1 max-w-3xl text-slate-600">{e.summary}</p>}
@@ -136,6 +140,7 @@ export function EventRow({ e }: { e: EventSummary }) {
 
 /** Article card: picture (or placeholder), category and date, title and excerpt. */
 export function NewsCard({ n, big }: { n: NewsSummary; big?: boolean }) {
+  const { t: tr } = useT();
   return (
     <Link to={`/news/${n.slug}`} className="group flex flex-col">
       <div className={`relative overflow-hidden rounded-[1.5rem] bg-slate-100 ${big ? 'aspect-[16/9]' : 'aspect-[16/10]'}`}>
@@ -146,7 +151,7 @@ export function NewsCard({ n, big }: { n: NewsSummary; big?: boolean }) {
         )}
       </div>
       <p className="mt-5 text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">
-        {[n.category?.name ?? 'News', formatDate(n.publishAt ?? n.createdAt)].join(' · ')}
+        {[n.category?.name ?? tr('News'), formatDate(n.publishAt ?? n.createdAt)].join(' · ')}
       </p>
       <h3 className={`mt-2 font-display leading-snug font-semibold tracking-tight text-ink-950 transition-colors group-hover:text-brand-700 ${big ? 'text-2xl sm:text-3xl' : 'text-xl'}`}>{n.title}</h3>
       {n.excerpt && <p className={`mt-2 text-slate-600 ${big ? 'line-clamp-3 text-lg' : 'line-clamp-2 text-sm'}`}>{n.excerpt}</p>}
@@ -156,6 +161,7 @@ export function NewsCard({ n, big }: { n: NewsSummary; big?: boolean }) {
 
 /** Portrait tile with the name over the photo, then a short bio. */
 export function StaffCard({ s }: { s: StaffSummary }) {
+  const { t: tr } = useT();
   return (
     <article className="group flex flex-col">
       <div className="relative isolate aspect-[4/5] overflow-hidden rounded-[1.75rem] bg-ink-900">
@@ -174,12 +180,12 @@ export function StaffCard({ s }: { s: StaffSummary }) {
           {(s.email || s.phone) && (
             <div className="mt-3 flex gap-2">
               {s.email && (
-                <a href={`mailto:${s.email}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition hover:bg-white hover:text-ink-950" aria-label={`Email ${s.name}`}>
+                <a href={`mailto:${s.email}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition hover:bg-white hover:text-ink-950" aria-label={tr('Email {name}', { name: s.name })}>
                   <MailIcon className="h-4 w-4" />
                 </a>
               )}
               {s.phone && (
-                <a href={`tel:${s.phone}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition hover:bg-white hover:text-ink-950" aria-label={`Call ${s.name}`}>
+                <a href={`tel:${s.phone}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15 backdrop-blur-md transition hover:bg-white hover:text-ink-950" aria-label={tr('Call {name}', { name: s.name })}>
                   <PhoneIcon className="h-4 w-4" />
                 </a>
               )}
@@ -194,6 +200,7 @@ export function StaffCard({ s }: { s: StaffSummary }) {
 
 /** Campaign: optional picture, amount raised, gradient progress bar and a give button. */
 export function CampaignCard({ c }: { c: CampaignSummary }) {
+  const { t: tr } = useT();
   const goal = c.goalAmount ? Number(c.goalAmount) : null;
   const pct = goal && c.raised !== null ? Math.min(100, Math.round((c.raised / goal) * 100)) : null;
   return (
@@ -211,17 +218,17 @@ export function CampaignCard({ c }: { c: CampaignSummary }) {
                 <p className="font-display text-3xl font-semibold tracking-tight text-ink-950">{formatMoney(c.raised!, c.currency)}</p>
                 <p className="font-display text-sm font-semibold text-brand-700">{pct}%</p>
               </div>
-              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${c.title} progress`}>
+              <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={tr('Progress of {name}', { name: c.title })}>
                 <div className="h-full rounded-full bg-gradient-to-r from-brand-700 via-brand-600 to-gold-400" style={{ width: `${Math.max(pct, 2)}%` }} />
               </div>
               <p className="mt-3 text-sm text-slate-500">
-                of {formatMoney(goal, c.currency)}{c.endsAt && <> · ends {formatDate(c.endsAt)}</>}
+                {[tr('of {goal}', { goal: formatMoney(goal, c.currency) }), c.endsAt && tr('Ends {date}', { date: formatDate(c.endsAt) })].filter(Boolean).join(' · ')}
               </p>
             </>
           )}
-          {pct === null && c.endsAt && <p className="text-sm text-slate-500">Ends {formatDate(c.endsAt)}</p>}
+          {pct === null && c.endsAt && <p className="text-sm text-slate-500">{tr('Ends {date}', { date: formatDate(c.endsAt) })}</p>}
           <Link to={`/giving/${c.slug}`} className="group/btn mt-7 flex items-center justify-between rounded-full bg-ink-950 py-2 pr-2 pl-6 font-display text-sm font-semibold text-white transition hover:bg-brand-700">
-            Give to this campaign
+            {tr('Give to this campaign')}
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink-950 transition-transform group-hover/btn:-rotate-45"><ArrowIcon /></span>
           </Link>
         </div>
@@ -252,6 +259,7 @@ export function MinistryCard({ m, index }: { m: MinistrySummary; index?: number 
 
 /** Compact person card: small photo beside role, name, short bio and contact buttons. */
 export function StaffRow({ s }: { s: StaffSummary }) {
+  const { t: tr } = useT();
   return (
     <div className="flex gap-4 rounded-[1.5rem] border border-slate-200 bg-white p-4 sm:gap-5 sm:p-5">
       <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl sm:h-24 sm:w-24">
@@ -265,8 +273,8 @@ export function StaffRow({ s }: { s: StaffSummary }) {
         {s.bio && <p className="mt-1 line-clamp-2 text-sm leading-relaxed text-slate-600">{s.bio}</p>}
         {(s.email || s.phone) && (
           <div className="mt-3 flex flex-wrap gap-2">
-            {s.email && <a href={`mailto:${s.email}`} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-ink-950 hover:text-white"><MailIcon className="h-3.5 w-3.5" /> Email</a>}
-            {s.phone && <a href={`tel:${s.phone}`} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-ink-950 hover:text-white"><PhoneIcon className="h-3.5 w-3.5" /> Call</a>}
+            {s.email && <a href={`mailto:${s.email}`} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-ink-950 hover:text-white"><MailIcon className="h-3.5 w-3.5" /> {tr('Email')}</a>}
+            {s.phone && <a href={`tel:${s.phone}`} className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-ink-950 hover:text-white"><PhoneIcon className="h-3.5 w-3.5" /> {tr('Call')}</a>}
           </div>
         )}
       </div>
@@ -278,6 +286,7 @@ export function StaffRow({ s }: { s: StaffSummary }) {
 
 /** Leadership grid card: rounded square portrait, then role, name, ministry, bio and contact. */
 export function PersonCard({ s, index = 0 }: { s: StaffSummary; index?: number }) {
+  const { t: tr } = useT();
   return (
     <article className="group flex h-full flex-col rounded-[1.75rem] border border-slate-200 bg-white p-3 transition duration-300 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-slate-200/70">
       <div className="relative aspect-[5/4] overflow-hidden rounded-[1.25rem]">
@@ -296,8 +305,8 @@ export function PersonCard({ s, index = 0 }: { s: StaffSummary; index?: number }
         {s.bio && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-slate-600">{s.bio}</p>}
         {(s.email || s.phone) && (
           <div className="mt-auto flex gap-2 pt-5">
-            {s.email && <a href={`mailto:${s.email}`} aria-label={`Email ${s.name}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-ink-950 hover:text-white"><MailIcon className="h-4 w-4" /></a>}
-            {s.phone && <a href={`tel:${s.phone}`} aria-label={`Call ${s.name}`} className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-ink-950 hover:text-white"><PhoneIcon className="h-4 w-4" /></a>}
+            {s.email && <a href={`mailto:${s.email}`} aria-label={tr('Email {name}', { name: s.name })} className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-ink-950 hover:text-white"><MailIcon className="h-4 w-4" /></a>}
+            {s.phone && <a href={`tel:${s.phone}`} aria-label={tr('Call {name}', { name: s.name })} className="flex h-9 w-9 items-center justify-center rounded-full bg-slate-100 text-slate-700 transition hover:bg-ink-950 hover:text-white"><PhoneIcon className="h-4 w-4" /></a>}
           </div>
         )}
       </div>

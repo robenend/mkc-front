@@ -1,4 +1,7 @@
-const locale = () => ({ am: 'am-ET', om: 'om-ET' } as Record<string, string>)[document.documentElement.lang] ?? 'en-GB';
+import { getLang, LOCALES } from './i18n';
+
+/** Locale for dates and numbers in the chosen language. */
+export const locale = () => LOCALES[getLang()];
 
 export function formatDate(value: string | Date | null | undefined, opts: Intl.DateTimeFormatOptions = { dateStyle: 'long' }) {
   if (!value) return '';

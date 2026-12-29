@@ -7,6 +7,7 @@ import { Lang, LANGUAGES, useT } from '../../lib/i18n';
 import { Field, FieldGroups } from './fields';
 import { MIcon } from './ManageLayout';
 import { PageHeader, Panel } from './kit';
+import { TranslationSettings } from './TranslationSettings';
 import { LangTab, TranslationTabs } from './Translations';
 import { SettingsSkeleton } from './skeletons';
 
@@ -89,6 +90,8 @@ const GROUPS: { key: string; title: string; description: string; icon: string; f
     key: 'localization', icon: 'globe', title: 'Language', description: 'Which interface languages the church offers on the website and in the management area, and which one visitors see first.',
     fields: [],
   },
+  // Its own form (TranslationSettings.tsx), for super administrators.
+  { key: 'translation', icon: 'send', title: 'Translation', description: '', fields: [] },
   {
     key: 'theme', icon: 'image', title: 'Brand', description: 'Logo and main colour.',
     fields: [
@@ -114,6 +117,8 @@ function normalizeLocalization(v: Partial<Localization> | undefined): Localizati
 
 export default function Settings() {
   const { t } = useT();
+  const { me } = useAuth();
+  const groups = GROUPS.filter((g) => g.key !== 'translation' || me?.role === 'SUPER_ADMIN');
   const { data, error, loading, reload } = useApi<Record<string, any>>('/manage/settings');
   const [active, setActive] = useState(GROUPS[0].key);
   if (loading) return <SettingsSkeleton />;
@@ -126,7 +131,7 @@ export default function Settings() {
         {/* Wide screens: section list on the left. Narrow screens: a horizontal scrolling row. */}
         <nav aria-label={t('Settings sections')} className="min-w-0 overflow-x-auto border-slate-200 p-3 [scrollbar-width:none] max-lg:border-b lg:overflow-visible lg:border-r">
           <ul role="tablist" aria-orientation="horizontal" className="flex gap-1 lg:sticky lg:top-[5.75rem] lg:flex-col lg:gap-0.5">
-            {GROUPS.map((g) => {
+            {groups.map((g) => {
               const on = g.key === active;
               return (
                 <li key={g.key} className="shrink-0">
@@ -140,7 +145,7 @@ export default function Settings() {
             })}
           </ul>
         </nav>
-        <SettingsGroup key={active} group={group} initial={data[active] ?? {}} onSaved={reload} />
+        {active === 'translation' ? <TranslationSettings /> : <SettingsGroup key={active} group={group} initial={data[active] ?? {}} onSaved={reload} />}
       </div>
     </div>
   );

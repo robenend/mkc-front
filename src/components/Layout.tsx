@@ -2,7 +2,7 @@ import { serviceTime } from '../lib/format';
 import { PoweredBy } from './PoweredBy';
 import { CSSProperties, ReactNode, useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
-import { Lang, LANGUAGES, StringKey, useI18n } from '../lib/i18n';
+import { Lang, LANGUAGES, StringKey, useI18n, useT } from '../lib/i18n';
 import { isExternal, safeHref } from '../lib/safeUrl';
 import { prefetch } from '../lib/api';
 import { DEFAULT_LOGO, DEFAULT_LOGO_LIGHT, SiteLink, useLanguages, useSite } from '../lib/site';
@@ -52,6 +52,7 @@ export function SmartLink({ href, children, className }: { href: string; childre
 
 /** Official social profiles as round icon buttons. */
 export function SocialLinks({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
+  const { t: tr } = useT();
   const { settings } = useSite();
   const links = (settings?.social.links ?? []).filter((l) => safeHref(l.href));
   if (links.length === 0) return null;
@@ -60,9 +61,9 @@ export function SocialLinks({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
       ? 'bg-white/10 text-white hover:bg-brand-700'
       : 'bg-slate-100 text-ink-900 hover:bg-brand-700 hover:text-white';
   return (
-    <ul className="flex flex-wrap gap-2" aria-label="Social media">
+    <ul className="flex flex-wrap gap-2" aria-label={tr('Social media')}>
       {links.map((l, i) => {
-        const name = l.label || SOCIAL_LABELS[l.platform] || 'Link';
+        const name = l.label || SOCIAL_LABELS[l.platform] || tr('Link');
         return (
           <li key={i}>
             <a href={safeHref(l.href)} target="_blank" rel="noreferrer" title={name}
@@ -132,6 +133,7 @@ const ArrowGlyph = ({ className = 'h-4 w-4' }: { className?: string }) => (
  * and becomes a frosted-glass bar once the visitor scrolls; elsewhere it is always the glass bar.
  */
 function Header() {
+  const { t: tr } = useT();
   const container = useContainer();
   const { t } = useI18n();
   const { settings } = useSite();
@@ -178,10 +180,10 @@ function Header() {
           }`}
         >
           <Link to="/" className="flex min-w-0 shrink-0 items-center">
-            <img src={logo} alt={org?.name || 'Home'} className="h-9 w-auto object-contain min-[380px]:h-10 sm:h-12" />
+            <img src={logo} alt={org?.name || tr('Home')} className="h-9 w-auto object-contain min-[380px]:h-10 sm:h-12" />
           </Link>
 
-          <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex">
+          <nav aria-label={tr('Main')} className="hidden items-center gap-0.5 lg:flex">
             {NAV.map((n) => (
               <NavLink key={n.to} to={n.to} end={n.to === '/'} className={navClass} {...preload(n.to)}>
                 {t(n.key)}
@@ -222,7 +224,7 @@ function Header() {
         </div>
 
         {open && (
-          <nav id="mobile-nav" aria-label="Main" className="menu-pop mt-2 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-[1.75rem] bg-white p-3 shadow-2xl shadow-ink-950/20 ring-1 ring-slate-200/70 lg:hidden">
+          <nav id="mobile-nav" aria-label={tr('Main')} className="menu-pop mt-2 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-[1.75rem] bg-white p-3 shadow-2xl shadow-ink-950/20 ring-1 ring-slate-200/70 lg:hidden">
             <form
               role="search"
               className="mb-2"
@@ -260,6 +262,7 @@ function FooterHeading({ children }: { children: ReactNode }) {
 }
 
 function Footer() {
+  const { t: tr } = useT();
   const container = useContainer();
   const { t } = useI18n();
   const { settings } = useSite();
@@ -275,7 +278,7 @@ function Footer() {
       ? configured
       : [
           {
-            title: 'Explore',
+            title: tr('Explore'),
             links: [
               { label: t('about'), href: '/about' },
               { label: t('ministries'), href: '/ministries' },
@@ -285,7 +288,7 @@ function Footer() {
             ],
           },
           {
-            title: 'Get involved',
+            title: tr('Get involved'),
             links: [
               { label: t('leadership'), href: '/leadership' },
               { label: t('prayer'), href: '/prayer' },
@@ -312,7 +315,7 @@ function Footer() {
       >
         <div className="col-span-2 space-y-4 lg:col-span-1">
           <Link to="/" className="inline-block">
-            <img src={logo} alt={org?.name || 'Home'} className="h-11 w-auto object-contain sm:h-12" />
+            <img src={logo} alt={org?.name || tr('Home')} className="h-11 w-auto object-contain sm:h-12" />
           </Link>
           {(settings?.footer.text || org?.tagline) && <p className="max-w-xs leading-relaxed">{settings?.footer.text || org?.tagline}</p>}
           <div className="flex flex-wrap items-center gap-2 pt-1">
@@ -356,7 +359,7 @@ function Footer() {
                   {services.map((s, i) => (
                     <li key={i} className="flex items-baseline justify-between gap-3 py-1.5">
                       <span className="min-w-0 truncate">
-                        <span className="text-white/85">{s.day}</span>
+                        <span className="text-white/85">{tr(s.day)}</span>
                         {s.label && <span className="hidden text-white/45 sm:inline"> · {s.label}</span>}
                       </span>
                       <span className="shrink-0 font-display font-semibold text-white">{serviceTime(s.time)}</span>
@@ -364,7 +367,7 @@ function Footer() {
                   ))}
                 </ul>
               )}
-              {org?.officeHours && <p className="text-xs text-white/45">Office: {org.officeHours}</p>}
+              {org?.officeHours && <p className="text-xs text-white/45">{tr('Office: {hours}', { hours: org.officeHours })}</p>}
             </address>
           ) : (
             <Link to="/contact" className="inline-flex items-center gap-2 hover:text-white">{t('contact')} <ArrowGlyph /></Link>
@@ -380,9 +383,9 @@ function Footer() {
               <>
                 {' · '}
                 {parentHref ? (
-                  <a href={parentHref} target="_blank" rel="noreferrer" className="hover:text-white">Part of {org.parentName}</a>
+                  <a href={parentHref} target="_blank" rel="noreferrer" className="hover:text-white">{tr('Part of {church}', { church: org.parentName })}</a>
                 ) : (
-                  <>Part of {org.parentName}</>
+                  <>{tr('Part of {church}', { church: org.parentName })}</>
                 )}
               </>
             )}
@@ -392,13 +395,13 @@ function Footer() {
             <ul className="flex flex-wrap gap-x-5 gap-y-1">
               <li><Link className="hover:text-white" to="/privacy">{t('privacy')}</Link></li>
               <li><Link className="hover:text-white" to="/giving">{t('giveNow')}</Link></li>
-              <li><Link className="hover:text-white" to="/manage">Staff sign in</Link></li>
+              <li><Link className="hover:text-white" to="/manage">{tr('Staff sign in')}</Link></li>
             </ul>
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
               className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-white/15 text-white transition hover:border-white hover:bg-white hover:text-ink-950"
-              aria-label="Back to top"
+              aria-label={tr('Back to top')}
             >
               <ArrowGlyph className="h-3.5 w-3.5 -rotate-90" />
             </button>

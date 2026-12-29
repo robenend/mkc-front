@@ -4,9 +4,10 @@ import { Link } from 'react-router';
 import { StaffRow, StaffSummary } from '../../components/cards';
 import { ArrowIcon, Aurora, ClockIcon, PageHero, PinIcon, QUOTE, Reveal, SectionLabel, Star } from '../../components/modern';
 import { Seo } from '../../components/Seo';
-import { ErrorState, Img, Prose } from '../../components/ui';
+import { ErrorState, Img, Prose, fill } from '../../components/ui';
 import { Page, useApi } from '../../lib/api';
 import { useSite } from '../../lib/site';
+import { useT } from '../../lib/i18n';
 
 const paragraphs = (text?: string | null) => (text ?? '').split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
 
@@ -22,6 +23,7 @@ function Heading({ n, label, title, children }: { n: string; label: string; titl
 }
 
 export default function About() {
+  const { t: tr } = useT();
   const { settings, loading, error, reload } = useSite();
   const { data: staff } = useApi<Page<StaffSummary>>('/public/staff?pageSize=4');
   if (error && !settings) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
@@ -34,26 +36,26 @@ export default function About() {
 
   // Number only the sections that have content, and list them as jump links in the hero.
   const present = [
-    { id: 'who', label: 'Who we are', show: true },
-    { id: 'vision', label: 'Vision and mission', show: !!(org.vision || org.mission) },
-    { id: 'beliefs', label: 'What we believe', show: org.beliefs.length > 0 },
-    { id: 'history', label: 'Our history', show: !!(org.origins || history.length) },
-    { id: 'pastor', label: 'Pastor’s welcome', show: !!home.presidentMessage },
-    { id: 'leadership', label: 'Leadership', show: !!(org.leadershipStructure || leaders.length) },
+    { id: 'who', label: tr('Who we are'), show: true },
+    { id: 'vision', label: tr('Vision and mission'), show: !!(org.vision || org.mission) },
+    { id: 'beliefs', label: tr('What we believe'), show: org.beliefs.length > 0 },
+    { id: 'history', label: tr('Our history'), show: !!(org.origins || history.length) },
+    { id: 'pastor', label: tr('Pastor’s welcome'), show: !!home.presidentMessage },
+    { id: 'leadership', label: tr('Leadership'), show: !!(org.leadershipStructure || leaders.length) },
   ].filter((s) => s.show);
   const num = (id: string) => String(present.findIndex((s) => s.id === id) + 1).padStart(2, '0');
 
   return (
     <>
-      <Seo title="About" description={org.tagline ?? org.mission} />
+      <Seo title={tr('About')} description={org.tagline ?? org.mission} />
       <PageHero
         overlap={stats.length > 0}
-        crumbs={[{ to: '/', label: 'Home' }, { label: 'About us' }]}
+        crumbs={[{ to: '/', label: tr('Home') }, { label: tr('About us') }]}
         title={org.name}
         subtitle={org.tagline}
       >
         {present.length > 1 && (
-          <nav aria-label="On this page" className="mt-10 flex flex-wrap gap-2">
+          <nav aria-label={tr('On this page')} className="mt-10 flex flex-wrap gap-2">
             {present.map((s) => (
               <a key={s.id} href={`#${s.id}`} className="rounded-full border border-white/15 bg-white/[0.07] px-4 py-2 font-display text-xs font-medium text-white/85 backdrop-blur-md transition hover:border-white/40 hover:bg-white/15 hover:text-white">
                 {s.label}
@@ -81,19 +83,18 @@ export default function About() {
       <section id="who" className="section scroll-mt-28">
         <div className="container-page grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
           <Reveal className="lg:col-span-6">
-            <Heading n={num('who')} label="Who we are" title="A family built on one foundation" />
+            <Heading n={num('who')} label={tr('Who we are')} title={tr('A family built on one foundation')} />
             {home.historySummary && <p className="mt-8 font-display text-xl leading-snug font-medium tracking-tight text-ink-950 sm:text-2xl">{home.historySummary}</p>}
             {org.denomination && <p className="mt-5 text-lg leading-relaxed text-slate-600">{org.denomination}</p>}
             {org.parentName && (
               <p className="mt-6 text-slate-600">
-                We are a local congregation of{' '}
-                {org.parentUrl ? <a href={org.parentUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-700">{org.parentName}</a> : <strong>{org.parentName}</strong>}.
+                {fill(tr('We are a local congregation of {church}.'), { church: org.parentUrl ? <a href={org.parentUrl} target="_blank" rel="noreferrer" className="font-semibold text-brand-700 underline decoration-brand-200 underline-offset-4 hover:decoration-brand-700">{org.parentName}</a> : <strong>{org.parentName}</strong> })}
               </p>
             )}
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/contact" className="inline-flex items-center gap-2 rounded-full bg-ink-950 px-6 py-3.5 font-display text-sm font-semibold text-white transition hover:bg-brand-700">Plan your visit <ArrowIcon className="h-4 w-4" /></Link>
-              <Link to="/join" className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3.5 font-display text-sm font-semibold text-ink-950 transition hover:border-ink-950">Become a member</Link>
-              <Link to="/ministries" className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3.5 font-display text-sm font-semibold text-ink-950 transition hover:border-ink-950">Our ministries</Link>
+              <Link to="/contact" className="inline-flex items-center gap-2 rounded-full bg-ink-950 px-6 py-3.5 font-display text-sm font-semibold text-white transition hover:bg-brand-700">{tr('Plan your visit')} <ArrowIcon className="h-4 w-4" /></Link>
+              <Link to="/join" className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3.5 font-display text-sm font-semibold text-ink-950 transition hover:border-ink-950">{tr('Become a member')}</Link>
+              <Link to="/ministries" className="inline-flex items-center gap-2 rounded-full border border-slate-300 px-6 py-3.5 font-display text-sm font-semibold text-ink-950 transition hover:border-ink-950">{tr('Our ministries')}</Link>
             </div>
           </Reveal>
           <Reveal delay={100} className="lg:col-span-6">
@@ -118,9 +119,9 @@ export default function About() {
       {(org.vision || org.mission) && (
         <section id="vision" className="scroll-mt-28 pb-16 sm:pb-24">
           <div className="container-page">
-            <Reveal className="mb-10 max-w-2xl"><Heading n={num('vision')} label="Vision and mission" title="Why we exist" /></Reveal>
+            <Reveal className="mb-10 max-w-2xl"><Heading n={num('vision')} label={tr('Vision and mission')} title={tr('Why we exist')} /></Reveal>
             <div className={`grid gap-5 ${org.vision && org.mission ? 'lg:grid-cols-2' : ''}`}>
-              {[{ title: 'Our vision', text: org.vision, dark: true }, { title: 'Our mission', text: org.mission, dark: false }].filter((c) => c.text).map((c, i) => (
+              {[{ title: tr('Our vision'), text: org.vision, dark: true }, { title: tr('Our mission'), text: org.mission, dark: false }].filter((c) => c.text).map((c, i) => (
                 <Reveal key={c.title} delay={i * 100} className={`relative isolate overflow-hidden rounded-[2rem] p-8 text-white sm:p-12 ${c.dark ? 'bg-ink-950' : 'bg-gradient-to-br from-brand-700 to-brand-900'}`}>
                   <div className="absolute -right-24 -bottom-24 -z-10 h-72 w-72 rounded-full bg-white/[0.06]" aria-hidden />
                   <p className="font-display text-xs font-semibold tracking-[0.2em] text-gold-400 uppercase">{c.title}</p>
@@ -138,8 +139,8 @@ export default function About() {
           <div className="container-page grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-4">
               <div className="lg:sticky lg:top-32">
-                <Heading n={num('beliefs')} label="What we believe" title="Our faith">
-                  <p className="mt-5 max-w-sm text-lg text-slate-600">The convictions that shape our worship, teaching and life together.</p>
+                <Heading n={num('beliefs')} label={tr('What we believe')} title={tr('Our faith')}>
+                  <p className="mt-5 max-w-sm text-lg text-slate-600">{tr('The convictions that shape our worship, teaching and life together.')}</p>
                 </Heading>
               </div>
             </Reveal>
@@ -161,7 +162,7 @@ export default function About() {
           <div className="container-page grid gap-12 lg:grid-cols-12">
             <Reveal className="lg:col-span-4">
               <div className="lg:sticky lg:top-32">
-                <Heading n={num('history')} label="Our history" title="Where we came from" />
+                <Heading n={num('history')} label={tr('Our history')} title={tr('Where we came from')} />
                 {org.origins && <p className="mt-6 max-w-sm text-lg leading-relaxed text-slate-600">{paragraphs(org.origins)[0]}</p>}
               </div>
             </Reveal>
@@ -184,7 +185,7 @@ export default function About() {
             <div className="relative isolate grid gap-10 overflow-hidden rounded-[2.5rem] bg-ink-950 p-8 text-white sm:p-12 lg:grid-cols-12 lg:gap-16 lg:p-16">
               <div className="aurora absolute -top-32 -right-32 -z-10 h-96 w-96 rounded-full bg-brand-700/40 blur-[100px]" aria-hidden />
               <div className="lg:col-span-4">
-                <SectionLabel n={num('pastor')} light>A word of welcome</SectionLabel>
+                <SectionLabel n={num('pastor')} light>{tr('A word of welcome')}</SectionLabel>
                 <div className="mt-8 flex items-center gap-4 lg:block">
                   {home.presidentPhotoUrl ? (
                     <Img src={home.presidentPhotoUrl} alt={home.presidentName ?? ''} className="h-20 w-20 shrink-0 rounded-2xl object-cover lg:aspect-[4/5] lg:h-auto lg:w-full lg:max-w-xs lg:rounded-[1.75rem]" />
@@ -213,12 +214,12 @@ export default function About() {
         <section id="leadership" className="scroll-mt-28 pb-16 sm:pb-24">
           <div className="container-page grid gap-12 lg:grid-cols-12 lg:gap-16">
             <Reveal className="lg:col-span-5">
-              <Heading n={num('leadership')} label="How we are led" title="Leadership and structure" />
+              <Heading n={num('leadership')} label={tr('How we are led')} title={tr('Leadership and structure')} />
               {org.leadershipStructure
                 ? <Prose text={org.leadershipStructure} className="mt-6 text-lg [&_p]:text-slate-600" />
-                : <p className="mt-6 text-lg leading-relaxed text-slate-600">Our pastors, elders and staff serve together to care for the church and equip every member for ministry.</p>}
+                : <p className="mt-6 text-lg leading-relaxed text-slate-600">{tr('Our pastors, elders and staff serve together to care for the church and equip every member for ministry.')}</p>}
               <Link to="/leadership" className="group mt-8 inline-flex items-center gap-3 font-display text-sm font-semibold text-ink-950">
-                Meet all our leaders
+                {tr('Meet all our leaders')}
                 <span className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 transition duration-300 group-hover:-rotate-45 group-hover:border-brand-700 group-hover:bg-brand-700 group-hover:text-white"><ArrowIcon /></span>
               </Link>
             </Reveal>
@@ -236,17 +237,17 @@ export default function About() {
         <Reveal className="relative isolate grid gap-10 overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-12 text-white sm:rounded-[2.5rem] sm:px-12 sm:py-16 lg:grid-cols-12 lg:items-center">
           <Aurora tone="brand" />
           <div className="lg:col-span-6">
-            <SectionLabel light>Visit us</SectionLabel>
-            <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight text-balance sm:text-5xl">Come as you are. There is a seat for you.</h2>
+            <SectionLabel light>{tr('Visit us')}</SectionLabel>
+            <h2 className="mt-5 font-display text-3xl font-semibold tracking-tight text-balance sm:text-5xl">{tr('Come as you are. There is a seat for you.')}</h2>
             {org.address && <p className="mt-5 flex items-start gap-2 text-white/75"><PinIcon className="mt-0.5 h-5 w-5 shrink-0 text-gold-400" />{org.address}</p>}
-            <Link to="/contact" className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-display text-sm font-semibold text-ink-950 transition hover:bg-gold-400">Get directions <ArrowIcon className="h-4 w-4" /></Link>
+            <Link to="/contact" className="mt-8 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 font-display text-sm font-semibold text-ink-950 transition hover:bg-gold-400">{tr('Get directions')} <ArrowIcon className="h-4 w-4" /></Link>
           </div>
           {(org.serviceTimes?.length ?? 0) > 0 && (
             <ul className="divide-y divide-white/15 rounded-[1.5rem] bg-white/[0.07] px-6 ring-1 ring-white/15 backdrop-blur-md lg:col-span-6">
               {org.serviceTimes!.map((t, i) => (
                 <li key={i} className="flex items-center justify-between gap-4 py-4">
                   <span>
-                    <span className="font-display font-semibold">{t.day}</span>
+                    <span className="font-display font-semibold">{tr(t.day)}</span>
                     {t.label && <span className="block text-sm text-white/60">{t.label}</span>}
                   </span>
                   <span className="inline-flex items-center gap-2 font-display text-lg font-semibold"><ClockIcon className="h-4 w-4 text-gold-400" />{serviceTime(t.time)}</span>

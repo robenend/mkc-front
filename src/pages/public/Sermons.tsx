@@ -12,6 +12,7 @@ import { Page, qs, useApi } from '../../lib/api';
 import { formatDate } from '../../lib/format';
 import { safeHref } from '../../lib/safeUrl';
 import { linkHost, parseVideo } from '../../lib/video';
+import { useT } from '../../lib/i18n';
 
 type Ref = { name: string; slug: string };
 
@@ -19,6 +20,7 @@ type Ref = { name: string; slug: string };
 
 /** The newest message, shown large at the top of the first page. */
 function LatestSermon({ s }: { s: SermonSummary }) {
+  const { t: tr } = useT();
   const thumb = sermonThumb(s);
   return (
     <Reveal className="mb-16 sm:mb-20">
@@ -30,7 +32,7 @@ function LatestSermon({ s }: { s: SermonSummary }) {
             <Placeholder letter={s.title} big />
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink-950/70 via-transparent to-transparent" aria-hidden />
-          <span className="absolute top-5 left-5 rounded-full bg-gold-400 px-3 py-1 font-display text-[0.6875rem] font-bold tracking-[0.14em] text-ink-950 uppercase">Latest message</span>
+          <span className="absolute top-5 left-5 rounded-full bg-gold-400 px-3 py-1 font-display text-[0.6875rem] font-bold tracking-[0.14em] text-ink-950 uppercase">{tr('Latest message')}</span>
           <span className="absolute inset-0 flex items-center justify-center" aria-hidden>
             <span className="relative flex h-20 w-20 items-center justify-center rounded-full bg-white text-brand-700 shadow-2xl transition duration-300 group-hover:scale-110">
               <span className="ping-soft absolute inset-0 rounded-full bg-white/60" />
@@ -39,14 +41,14 @@ function LatestSermon({ s }: { s: SermonSummary }) {
           </span>
         </div>
         <div className="lg:col-span-5">
-          <p className="text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">{[s.category?.name ?? 'Sermon', formatDate(s.preachedOn)].join(' · ')}</p>
+          <p className="text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">{[s.category?.name ?? tr('Sermon'), formatDate(s.preachedOn)].join(' · ')}</p>
           <h2 className="mt-4 font-display text-3xl leading-tight font-semibold tracking-[-0.02em] text-ink-950 transition-colors group-hover:text-brand-700 sm:text-4xl lg:text-5xl">{s.title}</h2>
           <p className="mt-4 text-lg text-slate-600">
             {[speakerLine(s.speaker), s.scripture].filter(Boolean).join(' · ')}
           </p>
           {s.description && <p className="mt-4 line-clamp-3 leading-relaxed text-slate-600">{s.description}</p>}
           <span className="mt-8 inline-flex items-center gap-3 font-display text-sm font-semibold text-ink-950">
-            {s.videoUrl ? 'Watch now' : 'Listen now'}
+            {s.videoUrl ? tr('Watch now') : tr('Listen now')}
             <span className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-300 transition duration-300 group-hover:-rotate-45 group-hover:border-brand-700 group-hover:bg-brand-700 group-hover:text-white"><ArrowIcon /></span>
           </span>
         </div>
@@ -56,6 +58,7 @@ function LatestSermon({ s }: { s: SermonSummary }) {
 }
 
 export function SermonsPage() {
+  const { t: tr } = useT();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') ?? '';
   const speaker = params.get('speaker') ?? '';
@@ -81,19 +84,19 @@ export function SermonsPage() {
 
   return (
     <>
-      <Seo title="Sermons" description="Listen to and watch recent sermons." />
-      <PageHero overlap crumbs={[{ to: '/', label: 'Home' }, { label: 'Sermons' }]} title="Listen and watch" subtitle="Study God's word with us. Messages from our pastors and invited preachers, ready to watch or listen to anytime." />
+      <Seo title={tr('Sermons')} description={tr('Listen to and watch recent sermons.')} />
+      <PageHero overlap crumbs={[{ to: '/', label: tr('Home') }, { label: tr('Sermons') }]} title={tr('Listen and watch')} subtitle={tr('Study God\'s word with us. Messages from our pastors and invited preachers, ready to watch or listen to anytime.')} />
 
       <div className="container-page relative z-10 -mt-20 sm:-mt-24">
         <Reveal className="is-in">
           <form role="search" onSubmit={onSearch} className="grid gap-3 rounded-[2rem] bg-white p-3 shadow-2xl shadow-ink-900/10 ring-1 ring-slate-200/70 sm:p-4 lg:grid-cols-[minmax(0,1fr)_13rem_13rem_auto]">
-            <label htmlFor="sermon-q" className="sr-only">Search sermons</label>
-            <input id="sermon-q" name="q" type="search" defaultValue={q} key={q} className="input-search rounded-2xl border-transparent bg-slate-50" placeholder="Search by title, scripture or preacher" />
-            <Select id="sermon-speaker" aria-label="Preacher" value={speaker} onChange={(v) => update({ speaker: v })}
-              options={[{ value: '', label: 'All preachers' }, ...(filters?.speakers ?? []).map((s) => ({ value: s.slug, label: s.name }))]} />
-            <Select id="sermon-category" aria-label="Series" value={category} onChange={(v) => update({ category: v })}
-              options={[{ value: '', label: 'All series' }, ...(filters?.categories ?? []).map((c) => ({ value: c.slug, label: c.name }))]} />
-            <button className="rounded-2xl bg-ink-950 px-7 py-3 font-display text-sm font-semibold text-white transition hover:bg-brand-700">Search</button>
+            <label htmlFor="sermon-q" className="sr-only">{tr('Search sermons')}</label>
+            <input id="sermon-q" name="q" type="search" defaultValue={q} key={q} className="input-search rounded-2xl border-transparent bg-slate-50" placeholder={tr('Search by title, scripture or preacher')} />
+            <Select id="sermon-speaker" aria-label={tr('Preacher')} value={speaker} onChange={(v) => update({ speaker: v })}
+              options={[{ value: '', label: tr('All preachers') }, ...(filters?.speakers ?? []).map((s) => ({ value: s.slug, label: s.name }))]} />
+            <Select id="sermon-category" aria-label={tr('Series')} value={category} onChange={(v) => update({ category: v })}
+              options={[{ value: '', label: tr('All series') }, ...(filters?.categories ?? []).map((c) => ({ value: c.slug, label: c.name }))]} />
+            <button className="rounded-2xl bg-ink-950 px-7 py-3 font-display text-sm font-semibold text-white transition hover:bg-brand-700">{tr('Search')}</button>
           </form>
         </Reveal>
       </div>
@@ -104,18 +107,18 @@ export function SermonsPage() {
         {data && data.items.length === 0 && (
           <Empty>
             {filtered ? (
-              <>No sermons match your search. <button className="link" onClick={() => setParams({})}>Clear filters</button></>
+              <>{tr('No sermons match your search.')} <button className="link" onClick={() => setParams({})}>{tr('Clear filters')}</button></>
             ) : (
-              'Sermons will appear here once they are published.'
+              tr('Sermons will appear here once they are published.')
             )}
           </Empty>
         )}
         {data && data.items.length > 0 && (
           <>
-            <p className="sr-only" aria-live="polite">{data.total} sermons found</p>
+            <p className="sr-only" aria-live="polite">{tr('{n} sermons found', { n: data.total })}</p>
             {filtered && (
               <p className="mb-8 text-sm text-slate-500">
-                {data.total} {data.total === 1 ? 'message' : 'messages'} found · <button className="link" onClick={() => setParams({})}>Clear filters</button>
+                {tr(data.total === 1 ? '{n} message found' : '{n} messages found', { n: data.total })} · <button className="link" onClick={() => setParams({})}>{tr('Clear filters')}</button>
               </p>
             )}
             {featureFirst && <LatestSermon s={lead} />}
@@ -124,7 +127,7 @@ export function SermonsPage() {
                 <Reveal key={s.id} delay={(i % 4) * 80}><SermonCard s={s} /></Reveal>
               ))}
             </div>
-            <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={(p) => update({ page: String(p) })} label="sermons" />
+            <Pagination page={data.page} pageSize={data.pageSize} total={data.total} onPage={(p) => update({ page: String(p) })} label={tr('sermons')} />
           </>
         )}
       </div>
@@ -158,6 +161,7 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 }
 
 function SermonSidebar({ s }: { s: SermonDetail }) {
+  const { t: tr } = useT();
   const video = parseVideo(s.videoUrl);
   const videoHref = safeHref(s.videoUrl);
   const sp = s.speaker;
@@ -165,7 +169,7 @@ function SermonSidebar({ s }: { s: SermonDetail }) {
     <aside className="space-y-4 lg:sticky lg:top-28">
       {sp && (
         <div className={card}>
-          <p className={cardLabel}>Preacher</p>
+          <p className={cardLabel}>{tr('Preacher')}</p>
           <div className="mt-4 flex items-center gap-4">
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl">
               {sp.photoUrl
@@ -175,23 +179,23 @@ function SermonSidebar({ s }: { s: SermonDetail }) {
             <div className="min-w-0">
               <p className="font-display text-lg leading-tight font-semibold text-ink-950">{sp.name}</p>
               {sp.title && <p className="mt-0.5 text-sm text-slate-500">{sp.title}</p>}
-              {sp.guest && <span className="mt-1.5 inline-block rounded-full bg-gold-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-800">Guest{sp.affiliation ? ` · ${sp.affiliation}` : ''}</span>}
+              {sp.guest && <span className="mt-1.5 inline-block rounded-full bg-gold-400/20 px-2.5 py-0.5 text-xs font-semibold text-amber-800">{tr('Guest')}{sp.affiliation ? ` · ${sp.affiliation}` : ''}</span>}
             </div>
           </div>
           {sp.bio && <p className="mt-4 line-clamp-4 text-sm leading-relaxed text-slate-600">{sp.bio}</p>}
           <Link to={`/sermons?speaker=${sp.slug}`} className="group mt-4 inline-flex items-center gap-2 font-display text-sm font-semibold text-brand-700">
-            More from {sp.name.split(' ')[0]} <ArrowIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
+            {tr('More from {name}', { name: sp.name.split(' ')[0] })} <ArrowIcon className="h-4 w-4 transition group-hover:translate-x-0.5" />
           </Link>
         </div>
       )}
 
       <div className={card}>
-        <p className={cardLabel}>About this message</p>
+        <p className={cardLabel}>{tr('About this message')}</p>
         <dl className="mt-3 divide-y divide-slate-100">
-          <Row label="Preached on"><time dateTime={s.preachedOn}>{formatDate(s.preachedOn)}</time></Row>
-          {s.scripture && <Row label="Scripture">{s.scripture}</Row>}
-          {s.category && <Row label="Series"><Link to={`/sermons?category=${s.category.slug}`} className="hover:text-brand-700">{s.category.name}</Link></Row>}
-          {s.ministry && <Row label="Ministry"><Link to={`/ministries/${s.ministry.slug}`} className="hover:text-brand-700">{s.ministry.name}</Link></Row>}
+          <Row label={tr('Preached on')}><time dateTime={s.preachedOn}>{formatDate(s.preachedOn)}</time></Row>
+          {s.scripture && <Row label={tr('Scripture')}>{s.scripture}</Row>}
+          {s.category && <Row label={tr('Series')}><Link to={`/sermons?category=${s.category.slug}`} className="hover:text-brand-700">{s.category.name}</Link></Row>}
+          {s.ministry && <Row label={tr('Ministry')}><Link to={`/ministries/${s.ministry.slug}`} className="hover:text-brand-700">{s.ministry.name}</Link></Row>}
         </dl>
         <div className="mt-3 hidden border-t border-slate-100 pt-4 lg:block"><ShareButtons title={s.title} /></div>
       </div>
@@ -201,14 +205,14 @@ function SermonSidebar({ s }: { s: SermonDetail }) {
           <div className="absolute -top-20 -right-20 -z-10 h-56 w-56 rounded-full bg-brand-700/40 blur-3xl" aria-hidden />
           {s.audioUrl && (
             <>
-              <p className="font-display text-xs font-semibold tracking-[0.2em] text-gold-400 uppercase">Listen</p>
+              <p className="font-display text-xs font-semibold tracking-[0.2em] text-gold-400 uppercase">{tr('Listen')}</p>
               <audio controls preload="none" className="mt-4 w-full" src={s.audioUrl} />
-              <a href={safeHref(s.audioUrl)} className="mt-3 inline-block text-sm font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white" download>Download audio</a>
+              <a href={safeHref(s.audioUrl)} className="mt-3 inline-block text-sm font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white" download>{tr('Download audio')}</a>
             </>
           )}
           {videoHref && (
             <a href={videoHref} target="_blank" rel="noreferrer" className={`flex items-center justify-between rounded-full bg-white py-2 pr-2 pl-5 font-display text-sm font-semibold text-ink-950 transition hover:bg-gold-400 ${s.audioUrl ? 'mt-5' : ''}`}>
-              {video && video.provider !== 'file' ? `Open on ${video.label}` : video ? 'Download the video' : `Watch on ${linkHost(s.videoUrl) ?? 'the web'}`}
+              {video && video.provider !== 'file' ? tr('Open on {site}', { site: video.label }) : video ? tr('Download the video') : tr('Watch on {site}', { site: linkHost(s.videoUrl) ?? tr('the web') })}
               <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-700 text-white"><ArrowIcon className="h-4 w-4 -rotate-45" /></span>
             </a>
           )}
@@ -221,13 +225,14 @@ function SermonSidebar({ s }: { s: SermonDetail }) {
 const neighbour = (x?: SermonSummary | null) => (x ? { to: `/sermons/${x.slug}`, title: x.title, image: sermonThumb(x) } : null);
 
 export function SermonPage() {
+  const { t: tr } = useT();
   const { slug } = useParams();
   const { data: s, error, loading, reload } = useApi<SermonDetail>(`/public/sermons/${slug}`);
   if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !s) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const video = parseVideo(s.videoUrl);
   const hasMedia = !!video || !!s.imageUrl;
-  const crumbs = [{ to: '/', label: 'Home' }, { to: '/sermons', label: 'Sermons' }, ...(s.category ? [{ to: `/sermons?category=${s.category.slug}`, label: s.category.name }] : [])];
+  const crumbs = [{ to: '/', label: tr('Home') }, { to: '/sermons', label: tr('Sermons') }, ...(s.category ? [{ to: `/sermons?category=${s.category.slug}`, label: s.category.name }] : [])];
   return (
     <>
       <Seo title={s.seoTitle ?? s.title} description={s.seoDescription ?? s.description ?? s.scripture} image={s.imageUrl ?? video?.thumb} />
@@ -236,7 +241,7 @@ export function SermonPage() {
           {s.speaker && <span className="font-medium text-white">{s.speaker.name}</span>}
           <time dateTime={s.preachedOn}>{formatDate(s.preachedOn)}</time>
           {s.scripture && <span className="rounded-full bg-white/10 px-3 py-1 font-display text-xs font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">{s.scripture}</span>}
-          {s.speaker?.guest && <span className="rounded-full bg-gold-400 px-3 py-1 font-display text-xs font-bold text-ink-950">Guest preacher</span>}
+          {s.speaker?.guest && <span className="rounded-full bg-gold-400 px-3 py-1 font-display text-xs font-bold text-ink-950">{tr('Guest preacher')}</span>}
         </div>
       </PageHero>
 
@@ -256,25 +261,25 @@ export function SermonPage() {
               <Prose text={s.description} className="text-lg leading-relaxed 2xl:text-[1.2rem] [&_p]:text-slate-700 [&_p:first-child]:font-display [&_p:first-child]:text-2xl [&_p:first-child]:leading-snug [&_p:first-child]:font-medium [&_p:first-child]:tracking-tight [&_p:first-child]:text-ink-950 sm:[&_p:first-child]:text-[1.75rem]" />
             ) : (
               <p className="font-display text-2xl leading-snug font-medium tracking-tight text-ink-950">
-                {[s.speaker && `A message from ${s.speaker.name}`, s.scripture && `on ${s.scripture}`].filter(Boolean).join(' ') || 'A message from our church.'}
+                {s.speaker && s.scripture ? tr('A message from {name} on {scripture}', { name: s.speaker.name, scripture: s.scripture }) : s.speaker ? tr('A message from {name}', { name: s.speaker.name }) : s.scripture ? tr('A message on {scripture}', { scripture: s.scripture }) : tr('A message from our church.')}
               </p>
             )}
             {s.transcript && (
               <details className="group mt-10 rounded-[1.75rem] bg-slate-50 p-6 ring-1 ring-slate-200/70 sm:p-8">
                 <summary className="flex cursor-pointer list-none items-center justify-between font-display text-lg font-semibold text-ink-950">
-                  Read the transcript
+                  {tr('Read the transcript')}
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white ring-1 ring-slate-200 transition group-open:rotate-45" aria-hidden>+</span>
                 </summary>
                 <Prose text={s.transcript} className="mt-6 [&_p]:text-slate-700" />
               </details>
             )}
             <div className="mt-12 flex flex-col gap-4 border-t border-slate-200 pt-6 sm:flex-row sm:items-center sm:justify-between">
-              <p className="font-display text-sm font-semibold text-ink-950">Share this message</p>
+              <p className="font-display text-sm font-semibold text-ink-950">{tr('Share this message')}</p>
               <ShareButtons title={s.title} />
             </div>
           </div>
           <div className="mt-14">
-            <NeighbourLinks label="More sermons" prev={neighbour(s.newer)} next={neighbour(s.older)} prevLabel="Newer" nextLabel="Older" />
+            <NeighbourLinks label={tr('More sermons')} prev={neighbour(s.newer)} next={neighbour(s.older)} prevLabel="Newer" nextLabel="Older" />
           </div>
         </article>
         <div className="lg:col-span-4">
@@ -285,7 +290,7 @@ export function SermonPage() {
       {(s.more?.length ?? 0) > 0 && (
         <section className="container-page pb-16 sm:pb-24">
           <div className="border-t border-slate-200 pt-16 sm:pt-20">
-            <SectionHead eyebrow="Keep listening" title="More messages" to="/sermons" linkLabel="All sermons" size="md" />
+            <SectionHead eyebrow={tr('Keep listening')} title={tr('More messages')} to="/sermons" linkLabel={tr('All sermons')} size="md" />
             <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
               {s.more!.map((m, i) => <Reveal key={m.id} delay={i * 80}><SermonCard s={m} /></Reveal>)}
             </div>

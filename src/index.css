@@ -184,6 +184,22 @@ textarea.input {
   animation: menu-in 140ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+/* Confirmation dialog (pages/manage/confirm.tsx). */
+@keyframes backdrop-in {
+  from { opacity: 0; }
+}
+.confirm-dialog[open] {
+  animation: menu-in 160ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.confirm-dialog::backdrop {
+  background: rgb(0 21 47 / 0.55);
+  backdrop-filter: blur(3px);
+  animation: backdrop-in 160ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .confirm-dialog[open], .confirm-dialog::backdrop { animation: none; }
+}
+
 /* Indeterminate progress bar for uploads. */
 @keyframes upload {
   from { transform: translateX(-100%); }

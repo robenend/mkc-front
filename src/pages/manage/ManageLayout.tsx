@@ -12,6 +12,9 @@ import { Lang, LANGUAGES, useT } from '../../lib/i18n';
 import { Select } from '../../components/Select';
 import { Aurora, GradientTitle, GridLines } from '../../components/modern';
 import { NotificationBell, NotificationsProvider, useNotifications } from './Notifications';
+import { clearUploads, uploadsRunning } from '../../lib/uploads';
+import { ConfirmProvider, useConfirm } from './confirm';
+import { UploadTray } from './UploadTray';
 import { isRecordPage } from './skeletons';
 
 /** Line icons for the management navigation (24px grid, stroke). */
@@ -184,6 +187,18 @@ function Sidebar({ onNavigate, onSearch }: { onNavigate: () => void; onSearch: (
   const { me, logout } = useAuth();
   const { t } = useT();
   const { settings } = useSite();
+  const confirm = useConfirm();
+  async function signOut() {
+    if (uploadsRunning() && !(await confirm({
+      title: t('Sign out and stop the upload?'),
+      message: t('Files that haven’t finished uploading will be lost.'),
+      confirmLabel: t('Sign out'),
+      icon: 'logout',
+      danger: true,
+    }))) return;
+    clearUploads();
+    await logout();
+  }
   const logo = settings?.theme.logoLightUrl || DEFAULT_LOGO_LIGHT;
   const { summary } = useNotifications();
   const pending = summary?.canReview ? summary.pendingReview : 0;
@@ -254,7 +269,7 @@ function Sidebar({ onNavigate, onSearch }: { onNavigate: () => void; onSearch: (
               </span>
             )}
           </Link>
-          <button onClick={() => void logout()} className="rounded-lg p-2 hover:bg-white/10 hover:text-white" title={t('Sign out')} aria-label={t('Sign out')}>
+          <button onClick={() => void signOut()} className="rounded-lg p-2 hover:bg-white/10 hover:text-white" title={t('Sign out')} aria-label={t('Sign out')}>
             <MIcon name="logout" />
           </button>
         </div>
@@ -548,6 +563,7 @@ function Shell() {
       )}
 
       <CommandPalette open={palette} onClose={() => setPalette(false)} />
+      <UploadTray />
 
       <div className="workspace lg:pr-3 lg:pl-[18.5rem]">
         {/* The top bar is a card level with the sidebar (5rem tall with its margins). Search lives in the sidebar on large screens. */}
@@ -593,7 +609,9 @@ export function ManageRoot() {
 export function ManageShell() {
   return (
     <NotificationsProvider>
-      <Shell />
+      <ConfirmProvider>
+        <Shell />
+      </ConfirmProvider>
     </NotificationsProvider>
   );
 }

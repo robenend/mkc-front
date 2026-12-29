@@ -18,6 +18,8 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: { react: ['react', 'react-dom', 'react-router'] },
+        // Many hosts don't know .mjs and send it as a download, which browsers refuse to run (the PDF reader's worker).
+        assetFileNames: (asset) => `assets/[name]-[hash]${asset.names[0]?.endsWith('.mjs') ? '.js' : '[extname]'}`,
       },
     },
   },

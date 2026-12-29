@@ -8,6 +8,8 @@ import { useAuth } from '../../lib/auth';
 import { formatDate } from '../../lib/format';
 import { extOf, formatBytes, KIND_STYLE, kindOf, MediaItem, MediaThumb, UploadForm } from './MediaPicker';
 import { Select } from '../../components/Select';
+import { useUploads } from '../../lib/uploads';
+import { useConfirm } from './confirm';
 import { MIcon } from './ManageLayout';
 import { Dash, FilterChips, Pill, SearchBox } from './cells';
 import { PdfViewer } from './PdfView';
@@ -44,6 +46,12 @@ export default function Media() {
   const data = useLastDefined(fresh);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [showUpload, setShowUpload] = useState(false);
+  // Show new files as soon as their upload finishes, also when it was started on another page.
+  const { completed } = useUploads();
+  const seen = useRef(completed);
+  useEffect(() => {
+    if (seen.current !== completed) { seen.current = completed; void reload(); }
+  }, [completed, reload]);
   const set = (k: string, v: string) => {
     const n = new URLSearchParams(params);
     v ? n.set(k, v) : n.delete(k);
@@ -112,7 +120,7 @@ export default function Media() {
           </button>
         )}
       />
-      {showUpload && can('media', 'create') && <UploadForm onUploaded={() => void reload()} />}
+      {showUpload && can('media', 'create') && <UploadForm onStart={() => {}} />}
       {error && !data && <ErrorState error={error} onRetry={reload} />}
       {loading && !data && <MediaSkeleton view={view} />}
 
@@ -284,6 +292,7 @@ function MediaDetails({ m, onChanged, onDeleted }: { m: MediaItem; onChanged: ()
   const { t } = useT();
   const { can } = useAuth();
   const toast = useToast();
+  const confirm = useConfirm();
   const [alt, setAlt] = useState(m.alt ?? '');
   const [folder, setFolder] = useState(m.folder ?? '');
   const { run, pending } = useAction();
@@ -294,7 +303,14 @@ function MediaDetails({ m, onChanged, onDeleted }: { m: MediaItem; onChanged: ()
     if (await run('save', () => api(`/manage/media/${m.id}`, { method: 'PATCH', json: { alt, folder } }), t('File details saved'))) onChanged();
   }
   async function remove() {
-    if (!confirm(t('Delete {name} permanently?', { name: m.filename }))) return;
+    const yes = await confirm({
+      title: t('Delete this file?'),
+      subject: m.filename,
+      message: t('This cannot be undone.'),
+      confirmLabel: t('Delete file'),
+      danger: true,
+    });
+    if (!yes) return;
     if (await run('delete', () => api(`/manage/media/${m.id}`, { method: 'DELETE' }), t('Deleted {name}', { name: m.filename }))) onDeleted();
   }
   const copy = () => navigator.clipboard.writeText(m.url).then(() => toast.success(t('Link copied')), () => toast.error(t('Could not copy. Select the link and copy it manually.')));

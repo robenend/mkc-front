@@ -118,28 +118,69 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
     if ((err as Error)?.name === 'AbortError') throw err;
     throw new ApiError('Can’t reach the server. Check your internet connection and try again.', 0);
   }
-  const method = (rest.method ?? 'GET').toUpperCase();
-  // A successful write may change anything shown elsewhere.
-  if (res.ok && method !== 'GET' && method !== 'HEAD') clearApiCache();
-  // Signed out (expired session): forget cached management data.
-  if (res.status === 401) clearApiCache('/manage/');
-  if (res.status === 204) return undefined as T;
   const type = res.headers.get('content-type') ?? '';
-  const body = type.includes('application/json') ? await res.json().catch(() => null) : await res.text();
-  if (!res.ok) {
+  const body = res.status === 204 ? undefined : type.includes('application/json') ? await res.json().catch(() => null) : await res.text();
+  return readReply<T>(res.status, (rest.method ?? 'GET').toUpperCase(), body);
+}
+
+/** Shared end of every request: updates the cache, then returns the body or throws a readable ApiError. */
+function readReply<T>(status: number, method: string, body: any): T {
+  const ok = status >= 200 && status < 300;
+  // A successful write may change anything shown elsewhere.
+  if (ok && method !== 'GET' && method !== 'HEAD') clearApiCache();
+  // Signed out (expired session): forget cached management data.
+  if (status === 401) clearApiCache('/manage/');
+  if (!ok) {
     const fromBody =
       typeof body === 'object' && body ? (Array.isArray(body.message) ? body.message.join(', ') : body.message) : undefined;
     const message =
-      res.status === 429
+      status === 429
         ? 'Too many attempts. Please wait a minute and try again.'
-        : res.status >= 500 && !(res.status === 503 && fromBody)
+        : status >= 500 && !(status === 503 && fromBody)
           ? 'The server ran into a problem. Please try again in a moment.'
-          : res.status === 413
+          : status === 413
             ? 'That file is too large.'
-            : fromBody || (res.status === 403 ? 'You don’t have permission to do that.' : 'Something went wrong. Please try again.');
-    throw new ApiError(message, res.status, (body as any)?.issues ?? []);
+            : fromBody || (status === 403 ? 'You don’t have permission to do that.' : 'Something went wrong. Please try again.');
+    throw new ApiError(message, status, body?.issues ?? []);
   }
   return body as T;
+}
+
+export interface UploadProgress {
+  /** Bytes sent and in total (the file plus a few bytes of form data). */
+  sent: number;
+  total: number;
+  /** Bytes per second over the last few seconds; 0 until it can be measured. */
+  speed: number;
+}
+
+/** POST a form with a file, reporting progress. Uses XMLHttpRequest because fetch can't report what was sent. */
+export function apiUpload<T>(path: string, form: FormData, onProgress: (p: UploadProgress) => void, signal: AbortSignal): Promise<T> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    const samples = [{ at: performance.now(), sent: 0 }];
+    xhr.upload.onprogress = (e) => {
+      const at = performance.now();
+      samples.push({ at, sent: e.loaded });
+      while (samples.length > 2 && at - samples[1].at > 4000) samples.shift();
+      const seconds = (at - samples[0].at) / 1000;
+      onProgress({ sent: e.loaded, total: e.total, speed: seconds >= 0.3 ? (e.loaded - samples[0].sent) / seconds : 0 });
+    };
+    xhr.onload = () => {
+      let body: unknown = xhr.responseText;
+      if ((xhr.getResponseHeader('content-type') ?? '').includes('application/json')) {
+        try { body = JSON.parse(xhr.responseText); } catch { body = null; }
+      }
+      try { resolve(readReply<T>(xhr.status, 'POST', body)); } catch (err) { reject(err); }
+    };
+    xhr.onerror = () => reject(new ApiError('Can’t reach the server. Check your internet connection and try again.', 0));
+    xhr.onabort = () => reject(new DOMException('Cancelled', 'AbortError'));
+    signal.addEventListener('abort', () => xhr.abort());
+    xhr.open('POST', apiUrl(path));
+    xhr.withCredentials = true;
+    xhr.setRequestHeader('X-Requested-With', 'church-web'); // CSRF protection, as in api()
+    xhr.send(form);
+  });
 }
 
 const inflight = new Map<string, Promise<unknown>>();

@@ -11,6 +11,7 @@ import { ReviewBanner, useNotifications } from './Notifications';
 import { FormAlert, Spinner, SubmitButton, useToast } from '../../components/feedback';
 import { formatDateTime } from '../../lib/format';
 import { TFn, translate, useT } from '../../lib/i18n';
+import { useConfirm } from './confirm';
 import { EmptyState, PageHeader } from './kit';
 import { ResourceFormSkeleton, ResourceListSkeleton } from './skeletons';
 
@@ -261,6 +262,7 @@ function ResourceForm({ def, item }: { def: ResourceDef; item: any | null }) {
   const busyRef = useRef(false);
   const setBusy = (v: string | null) => { busyRef.current = !!v; setBusyState(v); };
   const toast = useToast();
+  const confirm = useConfirm();
   const notifications = useNotifications();
   const canEdit = can(def.resource, item ? 'update' : 'create');
   const canPublish = can(def.resource, 'publish');
@@ -340,7 +342,15 @@ function ResourceForm({ def, item }: { def: ResourceDef; item: any | null }) {
   }
 
   async function remove() {
-    if (busyRef.current || !item || !confirm(translate('Delete this {item}? This cannot be undone.', names))) return;
+    if (busyRef.current || !item) return;
+    const yes = await confirm({
+      title: t('Delete this {item}?', names),
+      subject: item.title || item.name || item.fullName,
+      message: t('This cannot be undone.'),
+      confirmLabel: t('Delete {item}', names),
+      danger: true,
+    });
+    if (!yes) return;
     setBusy('delete');
     try {
       await api(`/manage/${def.path}/${item.id}`, { method: 'DELETE' });

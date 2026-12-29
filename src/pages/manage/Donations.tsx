@@ -10,6 +10,7 @@ import { useAuth } from '../../lib/auth';
 import { formatClock, formatDate, formatMoney } from '../../lib/format';
 import { TFn, useT } from '../../lib/i18n';
 import { Select } from '../../components/Select';
+import { useConfirm } from './confirm';
 import { PageHeader, StatCard, StatRow } from './kit';
 import { StatsSkeleton, TableSkeleton } from './skeletons';
 
@@ -73,15 +74,21 @@ export default function Donations() {
   };
 
   const action = useAction();
-  async function changeStatus(d: Donation, status: string) {
-    const question = status === 'COMPLETED' ? t('Mark gift {ref} as received?', { ref: d.txRef })
-      : status === 'REFUNDED' ? t('Mark gift {ref} as refunded?', { ref: d.txRef })
-      : t('Mark gift {ref} as {status}?', { ref: d.txRef, status: statusLabel(t, status).toLowerCase() });
-    if (!confirm(question)) return;
+  const confirm = useConfirm();
+  async function changeStatus(d: Donation, status: 'COMPLETED' | 'REFUNDED') {
+    const refund = status === 'REFUNDED';
+    const donor = d.anonymous ? t('Anonymous') : d.donorName ?? t('No name');
+    const yes = await confirm({
+      title: refund ? t('Mark gift {ref} as refunded?', { ref: d.txRef }) : t('Mark gift {ref} as received?', { ref: d.txRef }),
+      subject: `${formatMoney(d.amount, d.currency)} · ${donor}`,
+      message: refund ? t('This only updates the record. The money must be returned separately.') : undefined,
+      confirmLabel: refund ? t('Mark refunded') : t('Mark received'),
+      icon: refund ? 'alert' : 'check',
+      danger: refund,
+    });
+    if (!yes) return;
     const ok = await action.run(`${d.id}:${status}`, () => api(`/manage/donations/${d.id}`, { method: 'PATCH', json: { status } }),
-      status === 'COMPLETED' ? t('Gift {ref} marked as received', { ref: d.txRef })
-        : status === 'REFUNDED' ? t('Gift {ref} marked as refunded', { ref: d.txRef })
-        : t('Gift {ref} marked as {status}', { ref: d.txRef, status: statusLabel(t, status).toLowerCase() }));
+      refund ? t('Gift {ref} marked as refunded', { ref: d.txRef }) : t('Gift {ref} marked as received', { ref: d.txRef }));
     if (ok) void list.reload();
   }
 

@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { FormAlert, Spinner, SubmitButton, useSubmit, useToast } from '../../components/feedback';
+import { FormAlert, Spinner } from '../../components/feedback';
 import { MIcon } from './ManageLayout';
 import { PdfThumb } from './PdfView';
-import { api, Page, qs, useApi } from '../../lib/api';
+import { Page, qs, useApi } from '../../lib/api';
 import { useT } from '../../lib/i18n';
+import { addUpload, useUploads } from '../../lib/uploads';
+import { UploadRow } from './UploadTray';
 
 export interface MediaItem {
   id: string; url: string; filename: string; mimeType: string; size: number; alt?: string | null; folder?: string | null; createdAt: string; branchId?: string | null;
@@ -50,18 +52,17 @@ export function MediaThumb({ m, className = '' }: { m: MediaItem; className?: st
 
 
 /**
- * Upload box. Deliberately not a <form>: it also appears inside the content editor's form (via the
+ * Upload box: hands the file to the upload queue (lib/uploads.ts), which sends it in the background. Deliberately not a <form>: it also appears inside the content editor's form (via the
  * media picker dialog), and nested forms are invalid HTML — pressing Upload would submit the outer form.
  */
-export function UploadForm({ accept, onUploaded }: { accept?: string; onUploaded: (m: MediaItem) => void }) {
+export function UploadForm({ accept, onStart }: { accept?: string; onStart: (uploadId: number) => void }) {
   const fileRef = useRef<HTMLInputElement>(null);
   const altRef = useRef<HTMLInputElement>(null);
   const folderRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [dragging, setDragging] = useState(false);
-  const { run, pending, error, setError } = useSubmit();
-  const toast = useToast();
+  const [error, setError] = useState<string | null>(null);
   const { t } = useT();
   const isImage = !!file?.type.startsWith('image/');
 
@@ -78,32 +79,24 @@ export function UploadForm({ accept, onUploaded }: { accept?: string; onUploaded
     if (f && f.type.startsWith('image/')) setTimeout(() => altRef.current?.focus(), 0);
   }
 
-  async function upload() {
+  function upload() {
     if (!file) return setError(t('Choose a file to upload.'));
     const alt = altRef.current?.value.trim() ?? '';
     if (isImage && !alt) {
       altRef.current?.focus();
       return setError(t('Describe the image (alt text) so people using screen readers know what it shows.'));
     }
-    const body = new FormData();
-    body.append('file', file);
-    body.append('alt', alt);
-    body.append('folder', folderRef.current?.value.trim() ?? '');
-    let uploaded: MediaItem | undefined;
-    const ok = await run(async () => { uploaded = await api<MediaItem>('/manage/media', { method: 'POST', body }); });
-    if (ok && uploaded) {
-      if (fileRef.current) fileRef.current.value = '';
-      if (altRef.current) altRef.current.value = '';
-      setFile(null);
-      toast.success(t('Uploaded {name}', { name: uploaded.filename }));
-      onUploaded(uploaded);
-    }
+    onStart(addUpload(file, alt, folderRef.current?.value.trim() ?? ''));
+    // Ready for the next file; the folder stays, as files often go in together.
+    if (fileRef.current) fileRef.current.value = '';
+    if (altRef.current) altRef.current.value = '';
+    setFile(null);
   }
   const acceptAttr = accept ? `${accept}/*` : 'image/*,audio/*,video/mp4,application/pdf';
   const kinds = accept === 'image' ? t('JPEG, PNG, WebP, GIF or AVIF') : accept === 'audio' ? t('MP3, M4A, OGG or WAV') : t('Images, PDF, audio (MP3) or video (MP4)');
   return (
-    <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5" aria-busy={pending}
-      onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && (e.target as HTMLInputElement).type !== 'file') { e.preventDefault(); void upload(); } }}>
+    <div className="space-y-4 rounded-lg border border-slate-200 bg-white p-4 sm:p-5"
+      onKeyDown={(e) => { if (e.key === 'Enter' && (e.target as HTMLElement).tagName === 'INPUT' && (e.target as HTMLInputElement).type !== 'file') { e.preventDefault(); upload(); } }}>
       <label
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
@@ -116,7 +109,7 @@ export function UploadForm({ accept, onUploaded }: { accept?: string; onUploaded
         }}
         className={`flex cursor-pointer flex-col items-center gap-3 rounded-lg border-2 border-dashed px-4 py-7 text-center transition-colors sm:flex-row sm:text-left ${dragging ? 'border-brand-700 bg-brand-50/60' : file ? 'border-slate-200 bg-slate-50/60' : 'border-slate-200 hover:border-brand-700/40 hover:bg-slate-50/60'}`}
       >
-        <input ref={fileRef} id="upload-file" type="file" accept={acceptAttr} className="sr-only" disabled={pending} onChange={(e) => choose(e.target.files?.[0])} />
+        <input ref={fileRef} id="upload-file" type="file" accept={acceptAttr} className="sr-only" onChange={(e) => choose(e.target.files?.[0])} />
         {file ? (
           previewUrl ? <img src={previewUrl} alt="" className="h-16 w-16 shrink-0 rounded-lg object-cover ring-1 ring-slate-200" />
             : <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-lg bg-white text-brand-700 ring-1 ring-slate-200"><MIcon name={file.type === 'application/pdf' ? 'file' : file.type.startsWith('audio/') ? 'music' : 'video'} size={26} /></span>
@@ -139,7 +132,7 @@ export function UploadForm({ accept, onUploaded }: { accept?: string; onUploaded
       </label>
 
       {file && (
-        <fieldset disabled={pending} className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
+        <fieldset className="grid gap-3 sm:grid-cols-[2fr_1fr_auto] sm:items-end">
           <div>
             <label className="label" htmlFor="upload-alt">{isImage ? t('Alt text') : t('Description')}{isImage && <span className="text-red-700"> *</span>}</label>
             <input ref={altRef} id="upload-alt" className="input" maxLength={300} placeholder={isImage ? t('What the image shows') : t('What this file is (optional)')} />
@@ -148,14 +141,8 @@ export function UploadForm({ accept, onUploaded }: { accept?: string; onUploaded
             <label className="label" htmlFor="upload-folder">{t('Folder')}</label>
             <input ref={folderRef} id="upload-folder" className="input" maxLength={60} placeholder={t('e.g. events')} />
           </div>
-          <SubmitButton type="button" pending={pending} pendingLabel={t('Uploading…')} onClick={() => void upload()}><MIcon name="upload" size={15} /> {t('Upload')}</SubmitButton>
+          <button type="button" className="btn-primary" onClick={upload}><MIcon name="upload" size={15} /> {t('Upload')}</button>
         </fieldset>
-      )}
-      {pending && (
-        <div className="space-y-1" role="status">
-          <p className="text-xs text-slate-500">{t('Uploading {name}…', { name: file?.name })}</p>
-          <div className="h-1.5 overflow-hidden rounded-full bg-slate-100"><div className="h-full w-1/3 animate-[upload_1.2s_ease-in-out_infinite] rounded-full bg-brand-700" /></div>
-        </div>
       )}
       <FormAlert error={error} onDismiss={() => setError(null)} />
     </div>
@@ -168,6 +155,13 @@ export function MediaPicker({ accept, onPick, label }: { accept?: string; onPick
   const ref = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
+  // The file uploaded from here is chosen when it finishes, even if the dialog was closed meanwhile.
+  const [uploadId, setUploadId] = useState<number | null>(null);
+  const upload = useUploads().jobs.find((j) => j.id === uploadId);
+  const pick = (m: MediaItem) => { setUploadId(null); onPick(m); setOpen(false); };
+  useEffect(() => {
+    if (upload?.result) pick(upload.result);
+  }, [upload?.result]);
   const { data, reload } = useApi<Page<MediaItem>>(open ? `/manage/media${qs({ q, kind: accept, pageSize: 60 })}` : null);
   useEffect(() => {
     if (open) ref.current?.showModal();
@@ -187,7 +181,12 @@ export function MediaPicker({ accept, onPick, label }: { accept?: string; onPick
               <button type="button" className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-ink-900" onClick={() => setOpen(false)} aria-label={t('Close')}><MIcon name="x" size={20} /></button>
             </div>
             <div className="space-y-4 overflow-y-auto p-6">
-              <UploadForm accept={accept} onUploaded={(m) => { onPick(m); setOpen(false); }} />
+              {upload ? (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+                  <UploadRow job={upload} />
+                  {upload.status !== 'error' && <p className="mt-2 text-xs text-slate-600">{t('You can close this and keep working on the form. The file is added here when it’s ready.')}</p>}
+                </div>
+              ) : <UploadForm accept={accept} onStart={setUploadId} />}
               <div className="flex items-center gap-3">
                 <div className="relative flex-1">
                   <MIcon name="search" size={16} className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-slate-400" />
@@ -199,7 +198,7 @@ export function MediaPicker({ accept, onPick, label }: { accept?: string; onPick
                 {data?.items.map((m) => (
                   <li key={m.id}>
                     <button type="button" className="group w-full overflow-hidden rounded-lg border border-slate-200 text-left transition hover:border-brand-700 hover:shadow-md focus-visible:ring-4 focus-visible:ring-brand-700/20"
-                      onClick={() => { onPick(m); setOpen(false); }}>
+                      onClick={() => pick(m)}>
                       <div className="relative">
                         <MediaThumb m={m} className="aspect-square w-full" />
                         <span className="absolute inset-0 flex items-center justify-center bg-brand-700/0 text-white opacity-0 transition group-hover:bg-brand-700/40 group-hover:opacity-100"><MIcon name="check" size={28} /></span>

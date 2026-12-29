@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ErrorState } from '../../components/ui';
-import { Spinner, SubmitButton, useAction } from '../../components/feedback';
+import { Spinner, SubmitButton, useAction, useToast } from '../../components/feedback';
 import { api, useApi } from '../../lib/api';
 import { Lang, LANGUAGES, TFn, useT } from '../../lib/i18n';
 import { useLanguages } from '../../lib/site';
@@ -16,7 +16,7 @@ const TRANSLATED_SETTINGS = ['organization', 'homepage', 'navigation', 'footer',
 export const canTranslate = (path: string, id: string) => (path === 'settings' ? TRANSLATED_SETTINGS.includes(id) : TRANSLATED_PATHS.includes(path));
 
 interface Translation { texts: Record<string, string>; checked: boolean; outdated: string[]; updatedAt: string }
-interface TranslationData { original: Lang; texts: { path: string; text: string }[]; translations: Partial<Record<Lang, Translation>> }
+interface TranslationData { original: Lang; services?: { id: string; name: string }[]; byHand?: string[]; texts: { path: string; text: string }[]; translations: Partial<Record<Lang, Translation>> }
 
 const nameOf = (lang: Lang) => LANGUAGES.find((l) => l.code === lang)!.name;
 
@@ -104,6 +104,16 @@ function Editor({ url, lang, data, fields, editable, mayShow, onSaved }: {
   const dirty = data.texts.some(({ path }) => value(path) !== (saved?.texts[path] ?? ''));
   const done = data.texts.filter(({ path }) => value(path).trim()).length;
   // Something on the website may only be changed by people with publishing rights, translations included.
+  const services = data.services ?? [];
+  const [chosen, setChosen] = useState<string | null>(() => { try { return localStorage.getItem('translate-service'); } catch { return null; } });
+  const service = services.find((s) => s.id === chosen) ?? services[0];
+  const toast = useToast();
+  /** Texts being translated by the service: how many of how many. */
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  /** Texts where the service's lines could not all be used. */
+  const [kept, setKept] = useState<Record<string, boolean>>({});
+  const byHand = (path: string) => !!data.byHand?.includes(path);
+  const waiting = data.texts.filter(({ path }) => !byHand(path) && (!value(path).trim() || (saved?.outdated.includes(path) && edits[path] === undefined))).map((x) => x.path);
   const locked = !editable || (!!saved?.checked && !mayShow);
 
   useEffect(() => {
@@ -113,12 +123,37 @@ function Editor({ url, lang, data, fields, editable, mayShow, onSaved }: {
     return () => window.removeEventListener('beforeunload', warn);
   }, [dirty]);
 
+  /** Fills in machine translations as unsaved text; a person still corrects and saves them. */
+  async function suggest(paths: string[]) {
+    let next = 0;
+    let done = 0;
+    let failed = false;
+    setProgress({ done, total: paths.length });
+    const worker = async () => {
+      while (!failed && next < paths.length) {
+        const path = paths[next++];
+        try {
+          const r = await api<{ text: string; kept: boolean }>(`${url}/suggest`, { method: 'POST', json: { path, service: service?.id } });
+          const original = data.texts.find((x) => x.path === path)?.text;
+          if (r.text !== original) setEdits((p) => ({ ...p, [path]: r.text }));
+          setKept((p) => ({ ...p, [path]: r.kept }));
+          setProgress({ done: ++done, total: paths.length });
+        } catch (e) {
+          if (!failed) toast.error(e);
+          failed = true;
+        }
+      }
+    };
+    await Promise.all([worker(), worker()]);
+    setProgress(null);
+    if (!failed) toast.info(t('Translated by {service}. Read and correct it before saving.', { service: service?.name }));
+  }
   async function save(checked: boolean) {
     const texts = Object.fromEntries(data.texts.map(({ path }) => [path, value(path)]));
     const ok = await action.run(checked ? 'checked' : 'draft', async () => {
       onSaved(await api<TranslationData>(url, { method: 'PUT', json: { texts, checked } }));
     }, checked ? t('Translation saved. Visitors who choose this language will see it.') : t('Draft saved. It is not shown on the website yet.'));
-    if (ok) setEdits({});
+    if (ok) { setEdits({}); setKept({}); }
   }
   async function remove() {
     const yes = await confirm({
@@ -140,7 +175,21 @@ function Editor({ url, lang, data, fields, editable, mayShow, onSaved }: {
         </span>
       </p>
 
-      <fieldset disabled={locked || !!action.pending} className="mt-5 min-w-0 divide-y divide-slate-100 border-t border-slate-100">
+      {!locked && service && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3">
+          <SubmitButton type="button" className="btn-secondary" pending={!!progress} pendingLabel={progress ? t('Translating {done} of {total}…', progress) : undefined} disabled={!waiting.length || !!action.pending} onClick={() => void suggest(waiting)}>
+            <MIcon name="globe" size={15} /> {t('Translate empty texts')}
+          </SubmitButton>
+          {services.length > 1 ? (
+            <Select variant="pill" aria-label={t('Translation service')} value={service.id} disabled={!!progress}
+              onChange={(v) => { setChosen(v); try { localStorage.setItem('translate-service', v); } catch { /* private mode */ } }}
+              options={services.map((s) => ({ value: s.id, label: s.name }))} />
+          ) : <span className="text-xs text-slate-500">{service.name}</span>}
+          <p className="min-w-0 basis-full text-xs text-slate-600 sm:flex-1 sm:basis-0">{t('Writes a first draft from the last saved original. Always read it before showing it on the website.')}</p>
+        </div>
+      )}
+
+      <fieldset disabled={locked || !!action.pending || !!progress} className="mt-5 min-w-0 divide-y divide-slate-100 border-t border-slate-100">
         {data.texts.map(({ path, text }) => {
           const type = fields.find((f) => f.name === path.split('.')[0])?.type;
           const long = text.length > 80 || text.includes('\n') || type === 'textarea' || type === 'longtext';
@@ -156,8 +205,15 @@ function Editor({ url, lang, data, fields, editable, mayShow, onSaved }: {
                 <label className="label flex items-center gap-2" htmlFor={inputId}>
                   <span lang={lang}>{nameOf(lang)}</span><span className="sr-only">: {labelOf(path, fields, t)}</span>
                   {saved?.outdated.includes(path) && <Pill tone="red">{t('Original changed')}</Pill>}
+                  {!locked && service && !byHand(path) && (
+                    <button type="button" className="ml-auto text-xs font-semibold text-brand-700 hover:underline disabled:opacity-50" onClick={(e) => { e.preventDefault(); void suggest([path]); }}>
+                      {value(path).trim() ? t('Translate again') : t('Translate')}
+                    </button>
+                  )}
                 </label>
                 {long ? <textarea {...common} rows={Math.min(18, Math.max(3, Math.ceil(text.length / 60) + text.split('\n').length))} /> : <input {...common} />}
+                {kept[path] && <p className="mt-1.5 flex items-start gap-1.5 text-xs text-amber-800"><MIcon name="alert" size={14} className="mt-px shrink-0" /> {t('Not everything was translated. Lines with a Bible verse, or where the service changed a number or time, need to be translated by you.')}</p>}
+                {byHand(path) && <p className="mt-1.5 text-xs text-slate-500">{t('Copy this verse from your church’s own Bible.')}</p>}
               </div>
             </div>
           );
@@ -176,11 +232,11 @@ function Editor({ url, lang, data, fields, editable, mayShow, onSaved }: {
                 {action.pending === 'delete' ? <Spinner /> : <MIcon name="trash" size={15} />} {t('Delete translation')}
               </button>
             )}
-            <SubmitButton type="button" className="btn-secondary" pending={action.pending === 'draft'} disabled={!!action.pending || !done} onClick={() => void save(false)}>
+            <SubmitButton type="button" className="btn-secondary" pending={action.pending === 'draft'} disabled={!!action.pending || !!progress || !done} onClick={() => void save(false)}>
               {saved?.checked ? t('Hide and save as draft') : t('Save as draft')}
             </SubmitButton>
             {mayShow && (
-              <SubmitButton type="button" className="btn-primary" pending={action.pending === 'checked'} disabled={!!action.pending || !done} onClick={() => void save(true)}>
+              <SubmitButton type="button" className="btn-primary" pending={action.pending === 'checked'} disabled={!!action.pending || !!progress || !done} onClick={() => void save(true)}>
                 <MIcon name="check" size={15} /> {t('I’ve checked it, show it')}
               </SubmitButton>
             )}

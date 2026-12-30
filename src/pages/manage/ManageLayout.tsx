@@ -111,6 +111,7 @@ const GROUPS: { title?: string; items: { to: string; label: string; resource: Re
     items: [
       { to: '/manage/people', label: 'People', resource: 'people', icon: 'people' },
       { to: '/manage/classes', label: 'Classes', resource: 'classes', icon: 'classes' },
+      { to: '/manage/study', label: 'Self-paced classes', resource: 'classes', icon: 'phone' },
       { to: '/manage/courses', label: 'Courses', resource: 'courses', icon: 'courses' },
       { to: '/manage/applications', label: 'Applications', resource: 'applications', icon: 'applications' },
     ],
@@ -143,6 +144,7 @@ function manageData(to: string): string | null {
     '/manage/users': '/manage/users?page=1&pageSize=20',
     '/manage/requests': '/manage/requests?page=1',
     '/manage/classes': '/manage/classes?status=CURRENT',
+    '/manage/study': '/manage/study',
     '/manage/applications': '/manage/applications?status=OPEN&page=1',
     '/manage/donations': '/manage/donations?page=1',
     '/manage/media': '/manage/media?page=1',
@@ -168,6 +170,7 @@ function useCreateActions() {
     can('news', 'create') && { to: '/manage/news/new', label: 'News article', command: 'New news article', icon: 'news' },
     can('people', 'create') && { to: '/manage/people/new', label: 'Person', command: 'Register a person', icon: 'userPlus' },
     can('classes', 'create') && { to: '/manage/classes/new', label: 'Class', command: 'New class', icon: 'classes' },
+    can('classes', 'create') && { to: '/manage/study/new', label: 'Self-paced class', command: 'New self-paced class', icon: 'phone' },
     can('campaigns', 'create') && { to: '/manage/campaigns/new', label: 'Campaign', command: 'New campaign', icon: 'campaigns' },
     can('media', 'create') && { to: '/manage/media', label: 'Upload media', command: 'Upload media', icon: 'upload' },
   ].filter(Boolean) as { to: string; label: string; command: string; icon: string }[];
@@ -304,7 +307,7 @@ function LanguageMenu() {
 }
 
 function currentCrumb(pathname: string, canEdit: (r: Resource) => boolean = () => true): { group?: string; label: string; icon?: string; to?: string; sub: boolean; action?: string } {
-  for (const g of GROUPS) for (const n of g.items) if (pathname.startsWith(n.to)) return { group: g.title, label: n.label, icon: n.icon, to: n.to, sub: pathname.length > n.to.length + 1, action: pathname.endsWith('/new') ? 'New' : n.to === '/manage/requests' || n.to === '/manage/applications' || n.to === '/manage/classes' ? 'Details' : canEdit(n.resource) ? 'Edit' : 'View' };
+  for (const g of GROUPS) for (const n of g.items) if (pathname.startsWith(n.to)) return { group: g.title, label: n.label, icon: n.icon, to: n.to, sub: pathname.length > n.to.length + 1, action: pathname.endsWith('/new') ? 'New' : n.to === '/manage/requests' || n.to === '/manage/applications' || n.to === '/manage/classes' || n.to === '/manage/study' ? 'Details' : canEdit(n.resource) ? 'Edit' : 'View' };
   if (pathname.startsWith('/manage/account')) return { label: 'Your account', icon: 'user', sub: false };
   return { label: 'Management', sub: false };
 }

@@ -30,6 +30,8 @@ const MESSAGE_PATTERNS: [RegExp, string, (m: RegExpMatchArray) => Record<string,
   [/^Invalid enum value\..*$/, 'Choose one of the options', () => ({})],
   [/^(.+) is already registered with this phone number\. Search for them instead of adding them again\.$/,
     '{name} is already registered with this phone number. Search for them instead of adding them again.', (m) => ({ name: m[1] })],
+  [/^(.+) already uses this number for Telegram\.$/, '{name} already uses this number for Telegram.', (m) => ({ name: m[1] })],
+  [/^Add questions to the quiz “(.+)” first$/, 'Add questions to the quiz “{name}” first', (m) => ({ name: m[1] })],
 ];
 
 /**

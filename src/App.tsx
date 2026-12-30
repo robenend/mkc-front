@@ -39,6 +39,9 @@ const ApplicationDetail = lazy(() => manage().then((m) => ({ default: m.Applicat
 const ClassesList = lazy(() => manage().then((m) => ({ default: m.ClassesList })));
 const ClassNew = lazy(() => manage().then((m) => ({ default: m.ClassNew })));
 const ClassPage = lazy(() => manage().then((m) => ({ default: m.ClassPage })));
+const StudyList = lazy(() => manage().then((m) => ({ default: m.StudyList })));
+const StudyNew = lazy(() => manage().then((m) => ({ default: m.StudyNew })));
+const StudyPage = lazy(() => manage().then((m) => ({ default: m.StudyPage })));
 
 const PageFallback = () => <RouteSkeleton pathname={useLocation().pathname} />;
 const wait = (el: ReactNode) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
@@ -103,6 +106,9 @@ const router = createBrowserRouter([
           { path: 'classes', element: wait(<ClassesList />) },
           { path: 'classes/new', element: wait(<ClassNew />) },
           { path: 'classes/:id', element: wait(<ClassPage />) },
+          { path: 'study', element: wait(<StudyList />) },
+          { path: 'study/new', element: wait(<StudyNew />) },
+          { path: 'study/:id', element: wait(<StudyPage />) },
           { path: 'donations', element: wait(<Donations />) },
           { path: 'media', element: wait(<Media />) },
           { path: 'users', element: wait(<Users />) },

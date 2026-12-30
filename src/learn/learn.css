@@ -1,0 +1,41 @@
+@import 'tailwindcss' source(none);
+@source './';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand: #bf0a30;
+  --color-brand-dark: #9a0827;
+  --font-sans: 'Hanken Grotesk', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-line: var(--line);
+  --color-text: var(--text);
+  --color-soft: var(--soft);
+  --color-accent: var(--accent);
+  --color-tint: var(--tint);
+  --color-good: var(--good);
+  --color-goodtint: var(--goodtint);
+}
+
+:root {
+  --page: #f2f4f7; --card: #ffffff; --line: #e1e6ed; --text: #0b1e38; --soft: #5a677a;
+  --accent: #bf0a30; --tint: #fdecef; --good: #0b7a4b; --goodtint: #e3f5ec;
+}
+:root.dark {
+  color-scheme: dark;
+  --page: #0c1420; --card: #162131; --line: #293649; --text: #eef2f7; --soft: #a3b0c2;
+  --accent: #ff8296; --tint: #3a1a26; --good: #62d3a0; --goodtint: #12342a;
+}
+
+body { background: var(--page); color: var(--text); -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@utility main-button {
+  @apply flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-3 text-base font-semibold text-white transition-colors active:bg-brand-dark disabled:opacity-60;
+}
+@utility quiet-button {
+  @apply flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-card px-5 py-3 text-base font-semibold text-text disabled:opacity-60;
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

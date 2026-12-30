@@ -16,8 +16,10 @@ export default defineConfig({
   },
   build: {
     rollupOptions: {
+      // The website, and the lessons app opened inside Telegram.
+      input: { index: 'index.html', learn: 'learn.html' },
       output: {
-        manualChunks: { react: ['react', 'react-dom', 'react-router'] },
+        manualChunks: { 'react-dom': ['react', 'react-dom'], react: ['react-router'] },
         // Many hosts don't know .mjs and send it as a download, which browsers refuse to run (the PDF reader's worker).
         assetFileNames: (asset) => `assets/[name]-[hash]${asset.names[0]?.endsWith('.mjs') ? '.js' : '[extname]'}`,
       },

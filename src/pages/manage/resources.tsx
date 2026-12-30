@@ -318,6 +318,7 @@ export const RESOURCE_DEFS: Record<string, ResourceDef> = {
         </Link>
       ) },
       { label: 'Phone', className: 'whitespace-nowrap', render: (p) => (p.phone ? <a href={`tel:${p.phone.replace(/\s+/g, '')}`} className="text-slate-600 hover:text-brand-700">{p.phone}</a> : <Dash />) },
+      { label: 'Telegram number', className: 'whitespace-nowrap text-slate-600 tabular-nums', render: (p) => p.telegramPhone || <Dash /> },
       { label: 'Stage', sort: 'stage', render: (p, t) => <Pill tone={STAGE_TONES[p.stage] ?? 'slate'}>{PERSON_STAGES[p.stage] ? t(PERSON_STAGES[p.stage]) : p.stage}</Pill> },
       { label: 'Area', sort: 'area', render: (p) => p.area ?? <Dash /> },
       { label: 'Classes', className: 'text-slate-500 tabular-nums', render: (p) => p._count?.classes || <Dash /> },
@@ -334,6 +335,7 @@ export const RESOURCE_DEFS: Record<string, ResourceDef> = {
       { name: 'occupation', label: 'Occupation', type: 'text' },
       { name: 'photoUrl', label: 'Photo', type: 'media', accept: 'image', width: 'full' },
       { name: 'phone', label: 'Phone', type: 'text', section: 'Contact details', placeholder: '+251 9…' },
+      { name: 'telegramPhone', label: 'Telegram phone number', type: 'text', section: 'Contact details', placeholder: '+251 9…', help: 'Only if their Telegram uses a different number. The bot recognises them by it.' },
       { name: 'email', label: 'Email', type: 'email', section: 'Contact details' },
       { name: 'area', label: 'Area (sub-city / woreda)', type: 'text', section: 'Contact details' },
       { name: 'address', label: 'Address', type: 'text', section: 'Contact details' },

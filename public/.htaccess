@@ -15,4 +15,9 @@
   <FilesMatch "\.html$">
     Header set Cache-Control "no-cache"
   </FilesMatch>
+  # The lessons are shown in a frame by Telegram on the web.
+  <Files "learn.html">
+    Header unset X-Frame-Options
+    Header set Content-Security-Policy "frame-ancestors 'self' https://web.telegram.org https://*.telegram.org"
+  </Files>
 </IfModule>

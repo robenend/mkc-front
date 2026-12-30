@@ -59,6 +59,7 @@ const contact: QSection = {
   title: 'How we can reach you',
   fields: [
     { name: 'phone', label: 'Phone', type: 'tel', required: true, half: true, placeholder: '+251 9…' },
+    { name: 'telegramPhone', label: 'Telegram phone number', type: 'tel', half: true, placeholder: 'Only if it is a different number' },
     { name: 'email', label: 'Email', type: 'email', half: true, placeholder: 'Optional' },
     { name: 'area', label: 'Area (sub-city / woreda)', type: 'text', half: true, placeholder: 'e.g. Bole, Woreda 03' },
     { name: 'address', label: 'Address or landmark', type: 'text', half: true, placeholder: 'Optional' },

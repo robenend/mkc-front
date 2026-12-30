@@ -441,7 +441,7 @@ export function SettingsSkeleton() {
 /** Settings, account, and the pages of one record fill the whole sheet (.one-card) instead of having page padding. */
 export function isRecordPage(pathname: string) {
   if (/^\/manage\/(settings|account)\b/.test(pathname)) return true;
-  if (/^\/manage\/(classes\/(?!new\b)|study\/)/.test(pathname)) return false;
+  if (/^\/manage\/(classes\/(?!new\b)|study\/|groups\/)/.test(pathname)) return false;
   return /^\/manage\/[^/]+\/[^/]+/.test(pathname);
 }
 
@@ -471,7 +471,7 @@ export function RouteSkeleton({ pathname }: { pathname: string }) {
   const [, , page = 'dashboard', id] = pathname.split('/');
   if (id) {
     if (page === 'classes' && id !== 'new') return <ClassSkeleton />;
-    if (page === 'study') return <FormSkeleton side={false} />;
+    if (page === 'study' || page === 'groups') return <FormSkeleton side={false} />;
     if (page === 'requests' || page === 'applications') return <RecordSkeleton answers={page === 'applications'} />;
     return <ResourceFormSkeleton path={page} />;
   }
@@ -497,6 +497,7 @@ export function RouteSkeleton({ pathname }: { pathname: string }) {
       </div>
     );
     case 'classes': return <div className="space-y-6"><Header lines={2} /><WeekSkeleton /><Filter className="w-72" /><ClassListSkeleton /></div>;
+    case 'groups': return <div className="space-y-6"><Header lines={1} /><TableSkeleton columns={3} /></div>;
     case 'study': return <div className="space-y-6"><Header lines={1} /><Filter className="w-72" /><TableSkeleton columns={4} /></div>;
     case 'requests': return <div className="space-y-6"><Header action={false} lines={2}><div className="flex flex-wrap gap-2"><Filter className="w-72" /><Filter className="w-96" /></div></Header><RecordListSkeleton message /></div>;
     case 'applications': return (

@@ -6,7 +6,18 @@ import { defineConfig, loadEnv } from 'vite';
 const backend = loadEnv('development', import.meta.dirname, 'BACKEND_').BACKEND_URL || 'http://localhost:3000';
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    {
+      // The lessons app has its own small page, so phones don't download the whole website. The hosting does the same.
+      name: 'learn-paths',
+      configureServer: (server) => void server.middlewares.use((req, _res, next) => {
+        if (/^\/learn(\/|\?|$)/.test(req.url ?? '')) req.url = '/learn.html';
+        next();
+      }),
+    },
+  ],
   server: {
     port: 5173,
     proxy: {

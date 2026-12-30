@@ -13,7 +13,7 @@ import { MIcon } from './ManageLayout';
 /** Management pages whose texts can be translated (see TEXTS in the API's translations/texts.ts). */
 const TRANSLATED_PATHS = ['sermons', 'events', 'news', 'ministries', 'campaigns', 'staff', 'speakers', 'sermon-categories', 'news-categories', 'branches'];
 const TRANSLATED_SETTINGS = ['organization', 'homepage', 'navigation', 'footer', 'privacy'];
-export const canTranslate = (path: string, id: string) => (path === 'settings' ? TRANSLATED_SETTINGS.includes(id) : TRANSLATED_PATHS.includes(path));
+export const canTranslate = (path: string, id: string) => (path === 'study' ? true : path === 'settings' ? TRANSLATED_SETTINGS.includes(id) : TRANSLATED_PATHS.includes(path));
 
 interface Translation { texts: Record<string, string>; checked: boolean; outdated: string[]; updatedAt: string }
 interface TranslationData { original: Lang; services?: { id: string; name: string }[]; byHand?: string[]; texts: { path: string; text: string }[]; translations: Partial<Record<Lang, Translation>> }
@@ -27,12 +27,14 @@ export type LangTab = 'original' | Lang;
  * Language tabs for a record or settings group, with the translation editors under them.
  * Editors stay in the page once opened, so changing tabs never loses what was typed.
  */
-export function TranslationTabs({ path, id, fields, tab, onTab, editable, mayShow, version }: {
+export function TranslationTabs({ path, id, fields, tab, onTab, editable, mayShow, version, describe }: {
   path: string; id: string; fields: Field[]; tab: LangTab; onTab: (t: LangTab) => void; editable: boolean;
   /** Whether this person may change what the website shows. */
   mayShow: boolean;
   /** Changes when the original is saved, to load its new texts. */
   version: unknown;
+  /** Where a text belongs, for records without a plain list of fields. */
+  describe?: (path: string) => { label: string; order: number };
 }) {
   const { t } = useT();
   const offered = useLanguages();
@@ -75,7 +77,7 @@ export function TranslationTabs({ path, id, fields, tab, onTab, editable, maySho
       </div>
       {others.filter((l) => opened.includes(l.code) || tab === l.code).map((l) => (
         <div key={l.code} hidden={tab !== l.code}>
-          <Editor url={`/manage/translations/${path}/${id}/${l.code}`} lang={l.code} data={data} fields={fields} editable={editable} mayShow={mayShow} onSaved={setData} />
+          <Editor url={`/manage/translations/${path}/${id}/${l.code}`} lang={l.code} data={data} fields={fields} describe={describe} editable={editable} mayShow={mayShow} onSaved={setData} />
         </div>
       ))}
     </>
@@ -92,12 +94,14 @@ function labelOf(path: string, fields: Field[], t: TFn) {
 }
 
 /** The original and its translation side by side. */
-function Editor({ url, lang, data, fields, editable, mayShow, onSaved }: {
-  url: string; lang: Lang; data: TranslationData; fields: Field[]; editable: boolean; mayShow: boolean; onSaved: (d: TranslationData) => void;
+function Editor({ url, lang, data: source, fields, describe, editable, mayShow, onSaved }: {
+  url: string; lang: Lang; data: TranslationData; fields: Field[]; describe?: (path: string) => { label: string; order: number }; editable: boolean; mayShow: boolean; onSaved: (d: TranslationData) => void;
 }) {
   const { t } = useT();
   const action = useAction();
   const confirm = useConfirm();
+  const data = describe ? { ...source, texts: [...source.texts].sort((a, b) => describe(a.path).order - describe(b.path).order) } : source;
+  const labelFor = (path: string) => describe?.(path).label ?? labelOf(path, fields, t);
   const saved = data.translations[lang];
   const [edits, setEdits] = useState<Record<string, string>>({});
   const value = (path: string) => edits[path] ?? saved?.texts[path] ?? '';
@@ -198,12 +202,12 @@ function Editor({ url, lang, data, fields, editable, mayShow, onSaved }: {
           return (
             <div key={path} className="grid gap-3 py-4 lg:grid-cols-2 lg:gap-6">
               <div className="min-w-0">
-                <p className="label">{labelOf(path, fields, t)}</p>
+                <p className="label">{labelFor(path)}</p>
                 <p lang={data.original} className="max-h-96 overflow-y-auto rounded-lg bg-slate-50 px-3 py-2 text-sm break-words whitespace-pre-wrap text-slate-700">{text}</p>
               </div>
               <div className="min-w-0">
                 <label className="label flex items-center gap-2" htmlFor={inputId}>
-                  <span lang={lang}>{nameOf(lang)}</span><span className="sr-only">: {labelOf(path, fields, t)}</span>
+                  <span lang={lang}>{nameOf(lang)}</span><span className="sr-only">: {labelFor(path)}</span>
                   {saved?.outdated.includes(path) && <Pill tone="red">{t('Original changed')}</Pill>}
                   {!locked && service && !byHand(path) && (
                     <button type="button" className="ml-auto text-xs font-semibold text-brand-700 hover:underline disabled:opacity-50" onClick={(e) => { e.preventDefault(); void suggest([path]); }}>

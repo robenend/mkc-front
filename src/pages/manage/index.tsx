@@ -13,6 +13,7 @@ export { RequestDetail, RequestsList } from './Requests';
 export { ApprovalsPage } from './Notifications';
 export { ApplicationDetail, ApplicationsList } from './Applications';
 export { ClassesList, ClassNew, ClassPage } from './Classes';
+export { GroupNew, GroupPage, GroupsList } from './Groups';
 export { StudyList, StudyNew, StudyPage } from './Study';
 export { default as Settings } from './Settings';
 export { default as Taxonomy } from './Taxonomy';

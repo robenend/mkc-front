@@ -42,6 +42,9 @@ const ClassPage = lazy(() => manage().then((m) => ({ default: m.ClassPage })));
 const StudyList = lazy(() => manage().then((m) => ({ default: m.StudyList })));
 const StudyNew = lazy(() => manage().then((m) => ({ default: m.StudyNew })));
 const StudyPage = lazy(() => manage().then((m) => ({ default: m.StudyPage })));
+const GroupsList = lazy(() => manage().then((m) => ({ default: m.GroupsList })));
+const GroupNew = lazy(() => manage().then((m) => ({ default: m.GroupNew })));
+const GroupPage = lazy(() => manage().then((m) => ({ default: m.GroupPage })));
 
 const PageFallback = () => <RouteSkeleton pathname={useLocation().pathname} />;
 const wait = (el: ReactNode) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
@@ -106,6 +109,9 @@ const router = createBrowserRouter([
           { path: 'classes', element: wait(<ClassesList />) },
           { path: 'classes/new', element: wait(<ClassNew />) },
           { path: 'classes/:id', element: wait(<ClassPage />) },
+          { path: 'groups', element: wait(<GroupsList />) },
+          { path: 'groups/new', element: wait(<GroupNew />) },
+          { path: 'groups/:id', element: wait(<GroupPage />) },
           { path: 'study', element: wait(<StudyList />) },
           { path: 'study/new', element: wait(<StudyNew />) },
           { path: 'study/:id', element: wait(<StudyPage />) },

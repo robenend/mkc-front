@@ -103,8 +103,13 @@ export function RegisterForClassNote({ classId }: { classId: string }) {
   );
 }
 
-/** After registering someone from a class, enrol them and return to the class's Students tab. */
+/** After registering someone from a class or group, add them to it and return there. */
 export async function enrolAfterRegister(saved: { id: string; fullName: string }, params: URLSearchParams) {
+  const groupId = params.get('group');
+  if (groupId && /^[\w-]{1,40}$/.test(groupId)) {
+    await api(`/manage/groups/${groupId}/members`, { method: 'POST', json: { personIds: [saved.id] } });
+    return `/manage/groups/${groupId}`;
+  }
   const classId = params.get('class');
   if (!classId || !/^[\w-]{1,40}$/.test(classId)) return null;
   await api(`/manage/classes/${classId}/members`, { method: 'POST', json: { personId: saved.id } });

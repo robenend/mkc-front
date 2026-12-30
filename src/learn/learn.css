@@ -5,6 +5,7 @@
 @theme {
   --color-brand: #bf0a30;
   --color-brand-dark: #9a0827;
+  --color-navy: var(--navy);
   --font-sans: 'Hanken Grotesk', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
   --color-page: var(--page);
   --color-card: var(--card);
@@ -19,12 +20,12 @@
 
 :root {
   --page: #f2f4f7; --card: #ffffff; --line: #e1e6ed; --text: #0b1e38; --soft: #5a677a;
-  --accent: #bf0a30; --tint: #fdecef; --good: #0b7a4b; --goodtint: #e3f5ec;
+  --accent: #bf0a30; --tint: #fdecef; --navy: #0a2244; --good: #0b7a4b; --goodtint: #e3f5ec;
 }
 :root.dark {
   color-scheme: dark;
   --page: #0c1420; --card: #162131; --line: #293649; --text: #eef2f7; --soft: #a3b0c2;
-  --accent: #ff8296; --tint: #3a1a26; --good: #62d3a0; --goodtint: #12342a;
+  --accent: #ff8296; --tint: #3a1a26; --navy: #17335c; --good: #62d3a0; --goodtint: #12342a;
 }
 
 body { background: var(--page); color: var(--text); -webkit-tap-highlight-color: transparent; }
@@ -36,6 +37,33 @@ body { background: var(--page); color: var(--text); -webkit-tap-highlight-color:
 @utility quiet-button {
   @apply flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-card px-5 py-3 text-base font-semibold text-text disabled:opacity-60;
 }
+/* Each page rises gently into place. No transform is left behind: it would unpin the buttons at the bottom. */
+.page > :not(.sticky) { animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+.page > :nth-child(2) { animation-delay: 0.04s; }
+.page > :nth-child(3) { animation-delay: 0.08s; }
+.page > :nth-child(n + 4) { animation-delay: 0.12s; }
+@keyframes page-in { from { opacity: 0; transform: translateY(10px); } }
+
+/* Buttons give a little under the thumb. */
+.press { transition: scale 0.12s ease-out, background-color 0.2s, border-color 0.2s; }
+.press:active:not(:disabled) { scale: 0.97; }
+
+/* Cards of a lesson and quiz questions come from the side you are moving towards. */
+.slide-next { animation: slide-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); --from: 36px; }
+.slide-prev { animation: slide-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); --from: -36px; }
+@keyframes slide-in { from { opacity: 0; transform: translateX(var(--from)); } }
+
+/* The next step on the path. */
+.step-next { animation: step-next 1.8s ease-out infinite; }
+@keyframes step-next { 0% { box-shadow: 0 0 0 0 rgb(191 10 48 / 0.45); } 70%, 100% { box-shadow: 0 0 0 14px rgb(191 10 48 / 0); } }
+.shake { animation: shake 0.35s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
+
+.dot-lit { transform-box: fill-box; transform-origin: center; animation: dot-lit 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) backwards; }
+@keyframes dot-lit { from { transform: scale(0); } }
+.confetti { position: absolute; width: 10px; height: 10px; border-radius: 50%; opacity: 0; animation: confetti 1.3s cubic-bezier(0.1, 0.7, 0.3, 1); }
+@keyframes confetti { 0% { opacity: 1; transform: scale(0.4); } 60% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), calc(var(--y) + 90px)); } }
+
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }

@@ -10,15 +10,17 @@ import { TFn, useT } from '../../lib/i18n';
 import { Avatar } from './cells';
 import { Badge, BadgeTone, Segmented, TOOLBAR_SELECT } from './Classes';
 import { useConfirm } from './confirm';
-import { FieldInput, Toggle } from './fields';
+import { FieldInput } from './fields';
 import { EmptyState, PageHeader, StatCard, StatRow, Tabs } from './kit';
 import { MIcon } from './ManageLayout';
 import { TelegramLinkCard } from './People';
+import { LangTab, TranslationTabs } from './Translations';
 import { FormSkeleton, TableSkeleton } from './skeletons';
 
 /* ------------------------------------------------------------------ types */
 
-type Status = 'DRAFT' | 'OPEN' | 'CLOSED';
+type Status = 'DRAFT' | 'OPEN' | 'CLOSED' | 'ARCHIVED';
+type Access = 'INVITED' | 'REGISTER' | 'EVERYONE';
 interface Person { id: string; name: string }
 interface Row {
   id: string; title: string; status: Status; release: 'WEEKLY' | 'ANYTIME'; startsOn: string | null;
@@ -28,18 +30,22 @@ interface Question { id: string; text: string; options: string[]; answer: number
 interface Item { id?: string; key: string; kind: 'LESSON' | 'QUIZ'; title: string; passage: string | null; body: string | null; videoUrl: string | null; fileUrl: string | null; questions: Question[] }
 interface Week { id?: string; key: string; title: string; summary: string | null; items: Item[] }
 interface Member {
-  id: string; personId: string; status: 'ENROLLED' | 'COMPLETED' | 'DROPPED'; lastActiveAt: string | null; percent: number; finished: number; total: number; nextId: string | null;
-  person: { id: string; fullName: string; phone: string | null; telegramPhone: string | null; telegram: boolean };
+  id: string; personId: string | null; name: string; phone: string | null; telegram: boolean; status: 'ENROLLED' | 'COMPLETED' | 'DROPPED'; lastActiveAt: string | null; percent: number; finished: number; total: number; nextId: string | null;
   progress: { itemId: string; doneAt: string | null; bestScore: number | null; attempts: number }[];
 }
 interface Detail {
   id: string; title: string; description: string | null; imageUrl: string | null; status: Status; release: 'WEEKLY' | 'ANYTIME'; startsOn: string | null;
-  passPercent: number; selfJoin: boolean; leader: Person | null; leaderId: string | null; outlineAt: string; openWeeks: number;
+  passPercent: number; access: Access; groups: Person[]; shareUrl: string | null; leader: Person | null; leaderId: string | null; outlineAt: string; openWeeks: number;
   weeks: (Omit<Week, 'items' | 'key'> & { id: string; items: (Omit<Item, 'key'> & { id: string })[] })[];
-  members: Member[]; canManage: boolean; telegramEnabled: boolean; appReady: boolean; sent?: number;
+  members: Member[]; canManage: boolean; telegramEnabled: boolean; appReady: boolean; sent?: number; added?: number;
 }
 
-const STATUS: Record<Status, { label: string; tone: BadgeTone }> = { DRAFT: { label: 'Draft', tone: 'slate' }, OPEN: { label: 'Open', tone: 'emerald' }, CLOSED: { label: 'Ended', tone: 'sky' } };
+const STATUS: Record<Status, { label: string; tone: BadgeTone }> = { DRAFT: { label: 'Draft', tone: 'slate' }, OPEN: { label: 'Open', tone: 'emerald' }, CLOSED: { label: 'Ended', tone: 'sky' }, ARCHIVED: { label: 'Archived', tone: 'slate' } };
+const ACCESS: Record<Access, { label: string; text: string }> = {
+  INVITED: { label: 'Only people you invite', text: 'You add students one by one, or a whole group.' },
+  REGISTER: { label: 'Anyone in the people register', text: 'They can also join by themselves from the bot.' },
+  EVERYONE: { label: 'Everyone on Telegram', text: 'Nobody has to be registered. Share the link, and anyone can join. You see their Telegram name.' },
+};
 const StudyStatus = ({ status }: { status: Status }) => { const { t } = useT(); return <Badge tone={STATUS[status].tone}>{t(STATUS[status].label)}</Badge>; };
 const key = () => crypto.randomUUID();
 const day = (iso: string, locale: string) => new Date(`${iso.slice(0, 10)}T12:00:00`).toLocaleDateString(locale, { dateStyle: 'medium' });
@@ -56,7 +62,7 @@ export function StudyList() {
     <div className="space-y-6">
       <PageHeader title={t('Self-paced classes')} description={t('Weekly lessons and quizzes that people do by themselves in Telegram, while you follow their progress.')} actions={create} />
       <Segmented label={t('Status')} value={status} onChange={(v) => setParams(v ? { status: v } : {}, { replace: true })}
-        options={[{ value: '', label: t('All') }, { value: 'OPEN', label: t('Open') }, { value: 'DRAFT', label: t('Draft') }, { value: 'CLOSED', label: t('Ended') }]} />
+        options={[{ value: '', label: t('All') }, { value: 'OPEN', label: t('Open') }, { value: 'DRAFT', label: t('Draft') }, { value: 'CLOSED', label: t('Ended') }, { value: 'ARCHIVED', label: t('Archived') }]} />
       {loading && !data ? <TableSkeleton columns={4} /> : error ? <ErrorState error={error} onRetry={reload} /> : !data?.items.length ? (
         <div className="card"><EmptyState icon="courses" title={t('No self-paced classes here')} text={t('Write the weeks and quizzes, add students, then open the class. The bot tells them.')} action={create} /></div>
       ) : (
@@ -90,7 +96,7 @@ function SettingsForm({ existing, onSaved }: { existing?: Detail; onSaved: (c: D
   const { data: leaders } = useApi<Person[]>(canChooseLeader ? '/manage/classes/teachers' : null);
   const [v, setV] = useState({
     title: existing?.title ?? '', description: existing?.description ?? '', imageUrl: existing?.imageUrl ?? '', release: existing?.release ?? 'WEEKLY',
-    startsOn: existing?.startsOn?.slice(0, 10) ?? '', passPercent: String(existing?.passPercent ?? 70), selfJoin: existing?.selfJoin ?? false, leaderId: existing?.leaderId ?? '',
+    startsOn: existing?.startsOn?.slice(0, 10) ?? '', passPercent: String(existing?.passPercent ?? 70), access: existing?.access ?? 'INVITED' as Access, leaderId: existing?.leaderId ?? '',
   });
   const { run, pending, error, setError, fieldErrors: errors } = useSubmit();
   const set = <K extends keyof typeof v>(k: K, x: (typeof v)[K]) => setV({ ...v, [k]: x });
@@ -144,7 +150,9 @@ function SettingsForm({ existing, onSaved }: { existing?: Detail; onSaved: (c: D
           </div>
           <div className="sm:col-span-2"><FieldInput field={{ name: 'imageUrl', label: 'Picture', type: 'media', accept: 'image' }} value={v.imageUrl} onChange={(x) => set('imageUrl', x ?? '')} error={errors.imageUrl} /></div>
           <div className="sm:col-span-2">
-            <Toggle id="s-join" checked={v.selfJoin} onChange={(x) => set('selfJoin', x)} label={t('People may join by themselves')} description={t('Anyone in the register who has connected Telegram sees this class and can join it.')} />
+            <label className="label" htmlFor="s-access">{t('Who can take it')}</label>
+            <Select id="s-access" value={v.access} onChange={(x) => set('access', x as Access)} options={(Object.keys(ACCESS) as Access[]).map((value) => ({ value, label: t(ACCESS[value].label) }))} />
+            <p className="mt-1 text-xs text-slate-500">{t(ACCESS[v.access].text)}</p>
           </div>
         </fieldset>
       </div>
@@ -182,22 +190,25 @@ export function StudyPage() {
   const tab = (['lessons', 'students', 'settings'].includes(params.get('tab') ?? '') ? params.get('tab') : 'lessons') as Tab;
   const { data: c, error, loading, setData } = useApi<Detail>(`/manage/study/${id}`);
   const [dirty, setDirty] = useState(false);
+  const [langTab, setLangTab] = useState<LangTab>('original');
   if (loading && !c) return <FormSkeleton side={false} />;
   if (error || !c) return <ErrorState error={error} />;
   const canEdit = can('classes', 'update');
   const students = c.members.filter((m) => m.status !== 'DROPPED');
-  const reachable = students.filter((m) => m.person.telegram).length;
+  const reachable = students.filter((m) => m.telegram).length;
 
   async function setStatus(status: Status) {
     if (!c) return;
     if (dirty) { toast.info(t('Save your lessons first.')); return; }
     if (!(await confirm(status === 'OPEN'
       ? { title: t(c.status === 'CLOSED' ? 'Open this class again?' : 'Open this class to students?'), subject: c.title, message: c.status === 'DRAFT' ? t('{n} of {total} students have connected Telegram and will get a message now.', { n: reachable, total: students.length }) : undefined, confirmLabel: t('Open the class'), icon: 'send' }
+      : status === 'ARCHIVED' ? { title: t('Archive this class?'), subject: c.title, message: t('Students no longer see it, and it leaves your list. Everything is kept, and you can bring it back from Archived.'), confirmLabel: t('Archive'), icon: 'inbox' }
+      : status === 'DRAFT' || c.status === 'ARCHIVED' ? { title: t('Bring this class back?'), subject: c.title, message: t('It returns to your list. Students can’t do new lessons until you open it.'), confirmLabel: t('Bring back'), icon: 'refresh' }
       : { title: t('End this class?'), subject: c.title, message: t('Students can still read what they finished, but can’t do new lessons. Reminders stop. You can open it again.'), confirmLabel: t('End the class'), icon: 'clock' }))) return;
     void action.run('status', async () => {
       const next = await api<Detail>(`/manage/study/${c.id}`, { method: 'PATCH', json: { status } });
       setData(next);
-      toast.success(status === 'OPEN' ? (c.status === 'DRAFT' ? t('The class is open. Told {n} on Telegram.', { n: next.sent ?? 0 }) : t('The class is open.')) : t('The class has ended.'));
+      toast.success(status === 'OPEN' ? (c.status === 'DRAFT' ? t('The class is open. Told {n} on Telegram.', { n: next.sent ?? 0 }) : t('The class is open.')) : status === 'ARCHIVED' ? t('Class archived') : c.status === 'ARCHIVED' ? t('The class is back in your list') : t('The class has ended.'));
     });
   }
   async function remove() {
@@ -214,7 +225,8 @@ export function StudyPage() {
         description={[c.leader?.name, c.startsOn && t('Starts {date}', { date: day(c.startsOn, locale) })].filter(Boolean).join(' · ') || undefined}
         actions={canEdit && (c.status === 'OPEN'
           ? <button type="button" className="btn-secondary" disabled={!!action.pending} onClick={() => void setStatus('CLOSED')}>{t('End the class')}</button>
-          : <button type="button" className="btn-primary" disabled={!!action.pending} onClick={() => void setStatus('OPEN')}>{action.pending === 'status' ? <Spinner /> : <MIcon name="send" size={15} />} {t('Open the class')}</button>)}
+          : c.status === 'ARCHIVED' ? <button type="button" className="btn-primary" disabled={!!action.pending} onClick={() => void setStatus(c.members.some((m) => m.lastActiveAt) ? 'CLOSED' : 'DRAFT')}><MIcon name="refresh" size={15} /> {t('Bring back')}</button>
+          : <><button type="button" className="btn-secondary" disabled={!!action.pending} onClick={() => void setStatus('ARCHIVED')}><MIcon name="inbox" size={15} /> {t('Archive')}</button><button type="button" className="btn-primary" disabled={!!action.pending} onClick={() => void setStatus('OPEN')}>{action.pending === 'status' ? <Spinner /> : <MIcon name="send" size={15} />} {t('Open the class')}</button></>)}
       />
       {!c.telegramEnabled ? <Note>{t('The Telegram bot isn’t set up yet. Ask an administrator to add the bot token.')}</Note>
         : !c.appReady && <Note>{t('The bot can’t open lessons yet: the website address (PUBLIC_SITE_URL) must start with https.')}</Note>}
@@ -225,7 +237,12 @@ export function StudyPage() {
           ...(canEdit ? [{ value: 'settings' as const, label: t('Settings'), icon: 'settings' }] : []),
         ]} />
       {/* Kept in place while another tab is open, so unsaved lessons are not lost. */}
-      <div hidden={tab !== 'lessons'}><LessonsEditor key={c.id} c={c} canEdit={canEdit} onSaved={setData} onDirty={setDirty} /></div>
+      <div hidden={tab !== 'lessons'} className="space-y-5">
+        <div className="rounded-xl border border-slate-200 empty:hidden">
+          <TranslationTabs key={c.id} path="study" id={c.id} fields={[]} describe={(path) => describeText(c, path, t)} tab={langTab} onTab={setLangTab} editable={canEdit} mayShow={canEdit} version={`${c.outlineAt} ${c.title} ${c.description}`} />
+        </div>
+        <div hidden={langTab !== 'original'}><LessonsEditor key={c.id} c={c} canEdit={canEdit} onSaved={setData} onDirty={setDirty} /></div>
+      </div>
       {tab === 'students' && <Students c={c} canEdit={canEdit} setData={setData} />}
       {tab === 'settings' && canEdit && (
         <div className="space-y-6">
@@ -239,6 +256,27 @@ export function StudyPage() {
 }
 
 const Note = ({ children }: { children: string }) => <p className="flex items-start gap-2 rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-200"><MIcon name="alert" size={16} className="mt-0.5" /> {children}</p>;
+
+/** Which part of the class a translatable text is ("items.<id>.body"), and its place in reading order. */
+function describeText(c: Detail, path: string, t: TFn): { label: string; order: number } {
+  const [head, id = '', part = '', n] = path.split('.');
+  if (head === 'title' || head === 'description') return { label: t(head === 'title' ? 'Class name' : 'What it is about'), order: head === 'title' ? 0 : 1 };
+  let order = 2;
+  for (const [w, week] of c.weeks.entries()) {
+    const where = t('Week {n}', { n: w + 1 });
+    if (week.id === id) return { label: `${where} · ${t(part === 'title' ? 'Title' : 'Introduction')}`, order: order + (part === 'title' ? 0 : 1) };
+    order += 2;
+    for (const item of week.items) {
+      if (item.id === id) return { label: `${where} · ${t(part === 'title' ? 'Title' : part === 'passage' ? 'Bible reading' : 'Lesson text')}`, order: order + (part === 'title' ? 0 : part === 'passage' ? 1 : 2) };
+      order += 3;
+      for (const [i, q] of item.questions.entries()) {
+        if (`${item.id}_${q.id}` === id) return { label: `${where} · ${t('Question {n}', { n: i + 1 })}${part === 'options' ? ` · ${t('Answer {n}', { n: Number(n) + 1 })}` : part === 'explanation' ? ` · ${t('Explanation')}` : ''}`, order: order + (part === 'text' ? 0 : part === 'options' ? 1 + Number(n) : 9) };
+        order += 10;
+      }
+    }
+  }
+  return { label: path, order };
+}
 
 /* ---------------------------------------------------------------- lessons */
 
@@ -461,6 +499,65 @@ function QuestionEditor({ q, n, onChange, onRemove }: { q: Question; n: number; 
 
 /* --------------------------------------------------------------- students */
 
+function InviteGroups({ c, setData, action }: { c: Detail; setData: (c: Detail) => void; action: ReturnType<typeof useAction> }) {
+  const { t } = useT();
+  const toast = useToast();
+  const { can } = useAuth();
+  const confirm = useConfirm();
+  const { data } = useApi<{ items: { id: string; name: string; people: number }[] }>('/manage/groups');
+  const invited = new Set(c.groups.map((g) => g.id));
+  const others = (data?.items ?? []).filter((g) => !invited.has(g.id));
+  async function invite(id: string) {
+    const g = others.find((x) => x.id === id);
+    if (!g || !(await confirm({
+      title: t('Invite {name}?', { name: g.name }),
+      message: c.status === 'OPEN' ? t('All {n} people join this class and are told on Telegram now. People you add to the group later join too.', { n: g.people }) : t('All {n} people join this class and are told when you open it. People you add to the group later join too.', { n: g.people }),
+      confirmLabel: t('Invite the group'), icon: 'send',
+    }))) return;
+    void action.run('group', async () => {
+      const next = await api<Detail>(`/manage/study/${c.id}/groups`, { method: 'POST', json: { groupId: id } });
+      setData(next);
+      toast.success(next.status === 'OPEN' ? t('{n} people joined. Told {sent} on Telegram.', { n: next.added, sent: next.sent }) : t('{n} people joined.', { n: next.added }));
+    });
+  }
+  return (
+    <section className="card p-5">
+      <label className="label" htmlFor="study-group">{t('Invite a group')}</label>
+      {c.groups.length > 0 && (
+        <ul className="mb-3 flex flex-wrap gap-2">
+          {c.groups.map((g) => (
+            <li key={g.id} className="flex items-center gap-1 rounded-lg bg-slate-100 py-1 pr-1 pl-3 text-sm font-medium text-ink-900">
+              {g.name}
+              <button type="button" className="rounded p-1 text-slate-500 hover:bg-white hover:text-ink-900" disabled={!!action.pending} aria-label={t('Stop inviting {name}', { name: g.name })} title={t('Stop inviting {name}. People already in the class stay.', { name: g.name })}
+                onClick={() => void action.run('ungroup', async () => setData(await api<Detail>(`/manage/study/${c.id}/groups/${g.id}`, { method: 'DELETE' })))}><MIcon name="x" size={13} /></button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {others.length > 0 && c.status !== 'CLOSED' && c.status !== 'ARCHIVED' && (
+        <Select id="study-group" className="max-w-md" value="" disabled={!!action.pending} onChange={(v) => void invite(v)}
+          options={[{ value: '', label: t('Choose a group') }, ...others.map((g) => ({ value: g.id, label: `${g.name} (${g.people})` }))]} />
+      )}
+      {data && !data.items.length && <p className="text-sm text-slate-500">{t('There are no groups yet.')} {can('people', 'create') && <Link className="link" to="/manage/groups/new">{t('Create a group')}</Link>}</p>}
+    </section>
+  );
+}
+
+function ShareLink({ url, open }: { url: string; open: boolean }) {
+  const { t } = useT();
+  const toast = useToast();
+  return (
+    <section className="card p-5">
+      <h3 className="label">{t('Link to share')}</h3>
+      <div className="flex max-w-xl items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
+        <code className="min-w-0 flex-1 truncate text-xs text-slate-700">{url}</code>
+        <button type="button" className="rounded-md p-1.5 text-slate-500 hover:bg-white hover:text-ink-900" aria-label={t('Copy the link')} title={t('Copy the link')} onClick={() => void navigator.clipboard?.writeText(url).then(() => toast.success(t('Link copied')))}><MIcon name="copy" size={14} /></button>
+      </div>
+      <p className="mt-2 text-xs text-slate-500">{open ? t('Post it in your Telegram channel or group. It opens the bot, and people join from there.') : t('It works once the class is open.')}</p>
+    </section>
+  );
+}
+
 function Students({ c, canEdit, setData }: { c: Detail; canEdit: boolean; setData: (c: Detail) => void }) {
   const { t, locale } = useT();
   const { can } = useAuth();
@@ -485,11 +582,11 @@ function Students({ c, canEdit, setData }: { c: Detail; canEdit: boolean; setDat
     setQ('');
     const m = next.members.find((x) => x.personId === p.id);
     toast.success(next.sent ? t('{name} added and told on Telegram', { name: p.fullName }) : t('{name} added', { name: p.fullName }));
-    if (m && !m.person.telegram) setOpen(m.id);
+    if (m && !m.telegram) setOpen(m.id);
   });
   const patch = (m: Member, status: Member['status']) => action.run(m.id, async () => setData(await api<Detail>(`${base}/${m.id}`, { method: 'PATCH', json: { status } })));
   async function setStatus(m: Member, status: Member['status']) {
-    if (status === 'DROPPED' && !(await confirm({ title: t('Take {name} out of this class?', { name: m.person.fullName }), message: t('They no longer see it in Telegram. Their progress is kept, and you can put them back.'), confirmLabel: t('Take out'), danger: true }))) return;
+    if (status === 'DROPPED' && !(await confirm({ title: t('Take {name} out of this class?', { name: m.name }), message: t('They no longer see it in Telegram. Their progress is kept, and you can put them back.'), confirmLabel: t('Take out'), danger: true }))) return;
     void patch(m, status);
   }
 
@@ -497,12 +594,15 @@ function Students({ c, canEdit, setData }: { c: Detail; canEdit: boolean; setDat
     <div className="space-y-5">
       {active.length > 0 && (
         <StatRow>
-          <StatCard icon="people" label={t('Students')} value={active.length} hint={t('{n} connected to Telegram', { n: active.filter((m) => m.person.telegram).length })} />
+          <StatCard icon="people" label={t('Students')} value={active.length} hint={t('{n} connected to Telegram', { n: active.filter((m) => m.telegram).length })} />
           <StatCard icon="clock" label={t('Active in the last 7 days')} value={recent} />
           <StatCard icon="courses" label={t('Average progress')} value={`${average}%`} />
           <StatCard icon="check" label={t('Finished')} value={active.filter((m) => m.status === 'COMPLETED').length} />
         </StatRow>
       )}
+
+      {canEdit && <InviteGroups c={c} setData={setData} action={action} />}
+      {c.access !== 'INVITED' && c.shareUrl && <ShareLink url={c.shareUrl} open={c.status === 'OPEN'} />}
 
       {canEdit && (
         <section className="card p-5">
@@ -531,7 +631,7 @@ function Students({ c, canEdit, setData }: { c: Detail; canEdit: boolean; setDat
       )}
 
       <div className="card overflow-hidden">
-        {c.members.length === 0 ? <EmptyState icon="people" title={t('No students yet.')} text={c.selfJoin ? t('People connected to the bot can also join by themselves once the class is open.') : undefined} /> : (
+        {c.members.length === 0 ? <EmptyState icon="people" title={t('No students yet.')} text={c.access !== 'INVITED' ? t('People connected to the bot can also join by themselves once the class is open.') : undefined} /> : (
           <ul className="divide-y divide-slate-100">
             {c.members.map((m) => {
               const done = new Map(m.progress.map((p) => [p.itemId, p]));
@@ -539,11 +639,11 @@ function Students({ c, canEdit, setData }: { c: Detail; canEdit: boolean; setDat
                 <li key={m.id} className={m.status === 'DROPPED' ? 'opacity-60' : ''}>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-5">
                     <button type="button" aria-expanded={open === m.id} onClick={() => setOpen(open === m.id ? null : m.id)} className="flex min-w-0 flex-1 basis-56 items-center gap-3 text-left">
-                      <Avatar name={m.person.fullName} size="sm" />
+                      <Avatar name={m.name} size="sm" />
                       <span className="min-w-0">
-                        <span className="block truncate font-semibold text-ink-900">{m.person.fullName}</span>
+                        <span className="block truncate font-semibold text-ink-900">{m.name}</span>
                         <span className="block text-xs text-slate-500">
-                          <span className={m.person.telegram ? 'text-sky-700' : 'text-amber-700'}>{m.person.telegram ? t('Telegram ✓') : t('No Telegram')}</span>
+                          <span className={m.telegram ? 'text-sky-700' : 'text-amber-700'}>{m.telegram ? t('Telegram ✓') : t('No Telegram')}</span>{!m.personId && ` · ${t('Not in the register')}`}
                           {' · '}{m.lastActiveAt ? t('Last active {date}', { date: churchLocal(m.lastActiveAt).toLocaleDateString(locale, { day: 'numeric', month: 'short' }) }) : t('Not started')}
                         </span>
                       </span>
@@ -559,9 +659,9 @@ function Students({ c, canEdit, setData }: { c: Detail; canEdit: boolean; setDat
                   </div>
                   {open === m.id && (
                     <div className="space-y-4 border-t border-slate-100 bg-slate-50/60 px-4 py-4 sm:px-5">
-                      {canEdit && !m.person.telegram && c.telegramEnabled && <TelegramLinkCard compact endpoint={`${base}/${m.id}/telegram-link`} connected={false} name={m.person.fullName} />}
-                      {canEdit && m.person.telegram && c.status === 'OPEN' && m.status === 'ENROLLED' && m.nextId && (
-                        <button type="button" className="btn-secondary !py-2" disabled={!!action.pending} onClick={() => void action.run(`r-${m.id}`, async () => setData(await api<Detail>(`${base}/${m.id}/remind`, { method: 'POST' })), t('Reminder sent to {name}', { name: m.person.fullName }))}>
+                      {canEdit && m.personId && !m.telegram && c.telegramEnabled && <TelegramLinkCard compact endpoint={`${base}/${m.id}/telegram-link`} connected={false} name={m.name} />}
+                      {canEdit && m.telegram && c.status === 'OPEN' && m.status === 'ENROLLED' && m.nextId && (
+                        <button type="button" className="btn-secondary !py-2" disabled={!!action.pending} onClick={() => void action.run(`r-${m.id}`, async () => setData(await api<Detail>(`${base}/${m.id}/remind`, { method: 'POST' })), t('Reminder sent to {name}', { name: m.name }))}>
                           {action.pending === `r-${m.id}` ? <Spinner className="h-3.5 w-3.5" /> : <MIcon name="send" size={14} />} {t('Send a reminder')}
                         </button>
                       )}

@@ -60,6 +60,8 @@ export function whenReady(run: (app: WebApp) => void) {
 
 export const buzz = (type: 'success' | 'error') => { if (supports('6.1')) webApp()?.HapticFeedback?.notificationOccurred(type); };
 
+export const tick = () => { if (supports('6.1')) webApp()?.HapticFeedback?.selectionChanged(); };
+
 export function openOutside(url: string) {
   const app = webApp();
   if (app?.initData) app.openLink(url);

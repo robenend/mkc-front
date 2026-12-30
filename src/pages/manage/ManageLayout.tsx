@@ -110,6 +110,7 @@ const GROUPS: { title?: string; items: { to: string; label: string; resource: Re
     title: 'People & discipleship',
     items: [
       { to: '/manage/people', label: 'People', resource: 'people', icon: 'people' },
+      { to: '/manage/groups', label: 'Groups', resource: 'people', icon: 'users' },
       { to: '/manage/classes', label: 'Classes', resource: 'classes', icon: 'classes' },
       { to: '/manage/study', label: 'Self-paced classes', resource: 'classes', icon: 'phone' },
       { to: '/manage/courses', label: 'Courses', resource: 'courses', icon: 'courses' },
@@ -145,6 +146,7 @@ function manageData(to: string): string | null {
     '/manage/requests': '/manage/requests?page=1',
     '/manage/classes': '/manage/classes?status=CURRENT',
     '/manage/study': '/manage/study',
+    '/manage/groups': '/manage/groups',
     '/manage/applications': '/manage/applications?status=OPEN&page=1',
     '/manage/donations': '/manage/donations?page=1',
     '/manage/media': '/manage/media?page=1',

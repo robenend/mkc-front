@@ -4,6 +4,8 @@
   # When api-proxy.php is uploaded with the site, it forwards /api to the backend.
   RewriteCond %{DOCUMENT_ROOT}/api-proxy.php -f
   RewriteRule ^api/ api-proxy.php [L]
+  # /learn, /learn/<class> and /learn/<class>/<lesson>: the lessons app opened from Telegram.
+  RewriteRule ^learn(/.*)?$ learn.html [L]
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule !^(api|assets)/ index.html [L]

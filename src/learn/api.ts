@@ -4,8 +4,8 @@ const BASE = ((import.meta.env.VITE_PUBLIC_API_URL || import.meta.env.VITE_API_U
 
 export type Kind = 'LESSON' | 'QUIZ';
 export interface Me {
-  name: string; language: string; church: string;
-  classes: { id: string; title: string; imageUrl: string | null; closed: boolean; completed: boolean; percent: number; finished: number; total: number; weeks: number }[];
+  connected: boolean; name: string; language: string; church: string;
+  classes: { id: string; title: string; imageUrl: string | null; closed: boolean; completed: boolean; percent: number; finished: number; total: number; weeks: number; next: { id: string; kind: Kind; title: string } | null }[];
   open: { id: string; title: string; description: string | null; imageUrl: string | null; startsOn: string | null; weeks: number }[];
 }
 export interface ItemRow { id: string; kind: Kind; title: string; done: boolean; open: boolean; score: number | null }
@@ -25,6 +25,10 @@ export interface QuizResult {
   class: ClassView;
 }
 
+let lang = '';
+/** The language the lessons are asked for in. */
+export const askIn = (l: string) => { lang = l; };
+
 export class LearnError extends Error {
   constructor(message: string, readonly status: number, readonly code?: string) { super(message); }
 }
@@ -32,7 +36,7 @@ export class LearnError extends Error {
 export async function call<T>(path: string, body?: unknown): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(`${BASE}/learn${path}`, {
+    res = await fetch(`${BASE}/learn${path}${lang ? `?lang=${lang}` : ''}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: { 'X-Telegram-Init-Data': initData(), 'X-Requested-With': 'church-web', ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
       body: body === undefined ? undefined : JSON.stringify(body),

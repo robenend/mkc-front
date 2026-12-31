@@ -3,9 +3,9 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  --color-brand: #bf0a30;
+  --color-brand: #c1123a;
   --color-brand-dark: #9a0827;
-  --color-navy: var(--navy);
+  --color-track: var(--track);
   --font-sans: 'Hanken Grotesk', 'Noto Sans Ethiopic', ui-sans-serif, system-ui, sans-serif;
   --color-page: var(--page);
   --color-card: var(--card);
@@ -18,26 +18,47 @@
   --color-goodtint: var(--goodtint);
 }
 
+/* Used as they are, so each class's own values (.c0 to .c4) apply where they are set. */
+@theme inline {
+  --color-c-bg: var(--c-bg);
+  --color-c-mid: var(--c-mid);
+  --color-c-fg: var(--c-fg);
+  --color-c-ink: var(--c-ink);
+  --color-c-solid: var(--c-solid);
+}
+
 :root {
-  --page: #f3f5f9; --card: #ffffff; --line: #dde3ec; --text: #0b1e38; --soft: #56647a;
-  --accent: #bf0a30; --tint: #fdecef; --navy: #0a2244; --good: #0b7a4b; --goodtint: #e3f5ec; --glow: rgb(191 10 48 / 0.10);
+  --page: #f5f8fc; --card: #ffffff; --line: #e3eaf3; --text: #0b1b33; --soft: #52617a;
+  --accent: #c1123a; --tint: #fde8ed; --good: #0b6b4f; --goodtint: #ddf3ea; --track: #e6edf6;
   /* The strip under Telegram's floating buttons when the app fills the screen. */
   --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
 }
 :root.dark {
   color-scheme: dark;
-  --page: #070f1f; --card: #131f37; --line: #26365a; --text: #f2f5fa; --soft: #a4b3cb;
-  --accent: #ff7a8f; --tint: #3c1526; --navy: #1a3160; --good: #62d3a0; --goodtint: #12342a; --glow: rgb(191 10 48 / 0.34);
+  --page: #0c1626; --card: #16243a; --line: #24354f; --text: #eef3fa; --soft: #a4b4cb;
+  --accent: #ff8da0; --tint: #3a1a2a; --good: #a6e6cf; --goodtint: #124b3b; --track: #0f1c30;
 }
 
-body { background: radial-gradient(90% 420px at 10% -60px, var(--glow), transparent) no-repeat, var(--page); color: var(--text); -webkit-tap-highlight-color: transparent; }
+/* Each class has one of five colours: ground, shape, drawing, text on the ground, and a strong tone under white text. */
+.c0 { --c-bg: #d3e7ff; --c-mid: #a9cfff; --c-fg: #1f5fbf; --c-ink: #174a97; --c-solid: #1f5fbf; }
+.c1 { --c-bg: #cdefe2; --c-mid: #9cdec6; --c-fg: #0b6b4f; --c-ink: #0b5a43; --c-solid: #0b6b4f; }
+.c2 { --c-bg: #e4deff; --c-mid: #c6bbff; --c-fg: #4f3bb0; --c-ink: #46349f; --c-solid: #4f3bb0; }
+.c3 { --c-bg: #ffe1c7; --c-mid: #ffc48f; --c-fg: #9a4a0c; --c-ink: #82400c; --c-solid: #9a4a0c; }
+.c4 { --c-bg: #ffdde4; --c-mid: #ffb7c5; --c-fg: #a30d30; --c-ink: #8f0b2a; --c-solid: #a30d30; }
+.dark .c0 { --c-bg: #17406f; --c-mid: #22568f; --c-fg: #bfdcff; --c-ink: #d3e7ff; --c-solid: #2766b8; }
+.dark .c1 { --c-bg: #124b3b; --c-mid: #1a6650; --c-fg: #a6e6cf; --c-ink: #c3f0df; --c-solid: #0f7357; }
+.dark .c2 { --c-bg: #362b70; --c-mid: #4a3c92; --c-fg: #d3caff; --c-ink: #e0daff; --c-solid: #5b46c4; }
+.dark .c3 { --c-bg: #5b3312; --c-mid: #7a4519; --c-fg: #ffd2a8; --c-ink: #ffe0c4; --c-solid: #a3540f; }
+.dark .c4 { --c-bg: #5a1428; --c-mid: #7a1c37; --c-fg: #ffc2ce; --c-ink: #ffd6de; --c-solid: #b5173d; }
+
+body { background: var(--page); color: var(--text); font-size: 0.875rem; line-height: 1.45; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @utility main-button {
-  @apply flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 py-3 text-base font-semibold text-white transition-colors active:bg-brand-dark disabled:opacity-60;
+  @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-[0.9375rem] bg-brand px-5 py-2.5 text-[0.9375rem] font-semibold text-white transition-colors active:bg-brand-dark disabled:opacity-60;
 }
 @utility quiet-button {
-  @apply flex min-h-13 w-full items-center justify-center gap-2 rounded-2xl border border-line bg-card px-5 py-3 text-base font-semibold text-text disabled:opacity-60;
+  @apply flex min-h-12 w-full items-center justify-center gap-2 rounded-[0.9375rem] bg-track px-5 py-2.5 text-[0.9375rem] font-semibold text-text disabled:opacity-60;
 }
 /* Each page rises gently into place. No transform is left behind: it would unpin the buttons at the bottom. */
 .page > :not(.sticky) { animation: page-in 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
@@ -55,15 +76,12 @@ body { background: radial-gradient(90% 420px at 10% -60px, var(--glow), transpar
 .slide-prev { animation: slide-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); --from: -36px; }
 @keyframes slide-in { from { opacity: 0; transform: translateX(var(--from)); } }
 
-/* The next lesson's tile. */
-.tile-next { outline: 3px solid #f2b544; outline-offset: 2px; }
-/* The class banner: the church's crimson running into navy. */
-.hero { background: radial-gradient(110% 130% at 100% 0%, #d61a42, transparent 62%), linear-gradient(120deg, #0d2a57, #3b0a2a); }
-.badge { background: radial-gradient(circle at 35% 25%, #ffe0a0, #f2b544 55%, #c98413); }
-
 .page { padding-top: calc(var(--top) + 1rem); }
+/* The class's coloured top reaches behind Telegram's buttons. */
+.class-head { margin-top: calc(-1 * (var(--top) + 1rem)); padding-top: calc(var(--top) + 1rem); }
 .top-strip { position: fixed; inset: 0 0 auto; z-index: 25; height: var(--top); background: color-mix(in srgb, var(--page) 82%, transparent); backdrop-filter: blur(12px); }
-.menu { bottom: max(0.75rem, env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(16px); }
+.menu { bottom: max(0.75rem, env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(16px); box-shadow: 0 10px 28px rgb(11 27 51 / 0.14); }
+.dark .menu { box-shadow: 0 10px 28px rgb(0 0 0 / 0.45); }
 .shelf { scrollbar-width: none; }
 .shelf::-webkit-scrollbar { display: none; }
 .sheet { max-height: 85vh; }

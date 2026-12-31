@@ -2,7 +2,12 @@
  * The membership, baptism and transfer forms. One definition drives the public form and the
  * review page in the management area. Must match apps/api/src/applications/forms.ts.
  */
-export type AppType = 'MEMBERSHIP' | 'BAPTISM' | 'TRANSFER';
+/** The forms on the website. */
+export type FormType = 'MEMBERSHIP' | 'BAPTISM' | 'TRANSFER';
+/** Also registrations from the Telegram bot (apps/api/src/telegram/registration.ts). */
+export type AppType = FormType | 'REGISTRATION';
+
+export const FORM_TYPES: FormType[] = ['MEMBERSHIP', 'BAPTISM', 'TRANSFER'];
 
 export interface QField {
   name: string;
@@ -19,6 +24,7 @@ export interface QField {
 export interface QSection { title: string; text?: string; fields: QField[] }
 
 export const APP_TYPES: Record<AppType, { title: string; short: string; intro: string; icon: string; next: string[] }> = {
+  REGISTRATION: { title: 'Registration from Telegram', short: 'Registration', intro: '', icon: 'user', next: [] },
   MEMBERSHIP: {
     title: 'Become a member',
     short: 'Membership',
@@ -73,6 +79,9 @@ const baptismHistory: QField[] = [
 ];
 
 export const APP_SECTIONS: Record<AppType, QSection[]> = {
+  REGISTRATION: [
+    { title: 'About them', fields: [{ name: 'fullName', label: 'Full name', type: 'text' }, { name: 'gender', label: 'Gender', type: 'radio', options: [{ value: 'FEMALE', label: 'Female' }, { value: 'MALE', label: 'Male' }] }, { name: 'birthDate', label: 'Date of birth', type: 'date' }, { name: 'phone', label: 'Phone', type: 'tel' }, { name: 'area', label: 'Area (sub-city / woreda)', type: 'text' }] },
+  ],
   MEMBERSHIP: [
     personal,
     contact,

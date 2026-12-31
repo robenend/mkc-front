@@ -36,7 +36,7 @@ interface DashboardData {
 
 const REQUEST_TYPES: Record<string, string> = { PRAYER: 'Prayer', CONTACT: 'Contact', VOLUNTEER: 'Volunteer' };
 const REQUEST_TONES: Record<string, string> = { PRAYER: 'bg-violet-50 text-violet-700', CONTACT: 'bg-sky-50 text-sky-700', VOLUNTEER: 'bg-emerald-50 text-emerald-700' };
-const APPLICATION_TYPES: Record<string, string> = { MEMBERSHIP: 'Membership', BAPTISM: 'Baptism', TRANSFER: 'Transfer' };
+const APPLICATION_TYPES: Record<string, string> = { REGISTRATION: 'Registration', MEMBERSHIP: 'Membership', BAPTISM: 'Baptism', TRANSFER: 'Transfer' };
 
 /** Activity sentences, so word order can change per language. */
 const ACTIVITY: Record<string, string> = {

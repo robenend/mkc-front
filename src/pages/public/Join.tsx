@@ -5,14 +5,14 @@ import { ArrowIcon, PageHero, Reveal } from '../../components/modern';
 import { FormAlert, SubmitButton, translateMessage } from '../../components/feedback';
 import { Empty, fill } from '../../components/ui';
 import { api, ApiError } from '../../lib/api';
-import { APP_SECTIONS, APP_TYPES, AppType, QField } from '../../lib/applications';
+import { APP_SECTIONS, APP_TYPES, FORM_TYPES, FormType, QField } from '../../lib/applications';
 import { useT } from '../../lib/i18n';
 
-const SLUGS: Record<string, AppType> = { membership: 'MEMBERSHIP', baptism: 'BAPTISM', transfer: 'TRANSFER' };
-const SLUG_OF: Record<AppType, string> = { MEMBERSHIP: 'membership', BAPTISM: 'baptism', TRANSFER: 'transfer' };
+const SLUGS: Record<string, FormType> = { membership: 'MEMBERSHIP', baptism: 'BAPTISM', transfer: 'TRANSFER' };
+const SLUG_OF: Record<FormType, string> = { MEMBERSHIP: 'membership', BAPTISM: 'baptism', TRANSFER: 'transfer' };
 
-function TypeIcon({ type, className = 'h-6 w-6' }: { type: AppType; className?: string }) {
-  const paths: Record<AppType, ReactElement> = {
+function TypeIcon({ type, className = 'h-6 w-6' }: { type: FormType; className?: string }) {
+  const paths: Record<FormType, ReactElement> = {
     MEMBERSHIP: <><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" /></>,
     BAPTISM: <path d="M12 2.7c3.3 3.9 6 7.6 6 11.3a6 6 0 0 1-12 0c0-3.7 2.7-7.4 6-11.3Z" />,
     TRANSFER: <><path d="M17 3l4 4-4 4" /><path d="M3 7h18" /><path d="M7 21l-4-4 4-4" /><path d="M21 17H3" /></>,
@@ -33,7 +33,7 @@ export function JoinPage() {
         subtitle={tr('Whether you are ready to be baptised, to become a member, or are moving from another church, start here. A pastor will walk with you through each step.')}
       />
       <div className="container-page relative z-10 -mt-20 grid gap-5 pb-16 sm:-mt-24 sm:pb-24 md:grid-cols-3">
-        {(Object.keys(APP_TYPES) as AppType[]).map((t) => {
+        {FORM_TYPES.map((t) => {
           const info = APP_TYPES[t];
           return (
             <Reveal key={t} className="is-in">
@@ -227,7 +227,7 @@ export function ApplyPage() {
           <Reveal className="is-in rounded-[2rem] bg-slate-50 p-7 ring-1 ring-slate-200/70 sm:p-8">
             <p className="font-display text-xs font-semibold tracking-[0.2em] text-slate-500 uppercase">{tr('Other forms')}</p>
             <ul className="mt-4 space-y-2">
-              {(Object.keys(APP_TYPES) as AppType[]).filter((t) => t !== type).map((t) => (
+              {FORM_TYPES.filter((t) => t !== type).map((t) => (
                 <li key={t}>
                   <Link to={`/join/${SLUG_OF[t]}`} className="flex items-center gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200/70 transition hover:ring-slate-300">
                     <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-ink-950 text-gold-400"><TypeIcon type={t} className="h-4 w-4" /></span>

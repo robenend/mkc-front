@@ -7,6 +7,7 @@ import { useAuth } from '../../lib/auth';
 import { formatDateTime } from '../../lib/format';
 import { TFn, useT } from '../../lib/i18n';
 import { APP_SECTIONS, APP_TYPES, AppType, answerText, QField } from '../../lib/applications';
+import { Select } from '../../components/Select';
 import { SearchBox } from './cells';
 import { Badge, Segmented } from './Classes';
 import { MIcon } from './ManageLayout';
@@ -18,7 +19,7 @@ import { RecordListSkeleton, RecordSkeleton } from './skeletons';
 type AppStatus = 'NEW' | 'IN_REVIEW' | 'APPROVED' | 'DECLINED';
 const STATUS_LABEL: Record<AppStatus, string> = { NEW: 'New', IN_REVIEW: 'In review', APPROVED: 'Approved', DECLINED: 'Declined' };
 const STATUS_TONE: Record<AppStatus, 'sky' | 'amber' | 'emerald' | 'slate'> = { NEW: 'sky', IN_REVIEW: 'amber', APPROVED: 'emerald', DECLINED: 'slate' };
-const TYPE_ICON: Record<AppType, string> = { MEMBERSHIP: 'users', BAPTISM: 'star', TRANSFER: 'reply' };
+const TYPE_ICON: Record<AppType, string> = { REGISTRATION: 'send', MEMBERSHIP: 'users', BAPTISM: 'star', TRANSFER: 'reply' };
 
 interface AppRow {
   id: string; type: AppType; status: AppStatus; fullName: string; phone: string; createdAt: string; reviewedAt: string | null;
@@ -69,10 +70,10 @@ export function ApplicationsList() {
     <div className="space-y-6">
       <PageHeader
         title={t('Applications')}
-        description={t('Membership, baptism and transfer forms from the website. Approving one adds the person to the register. Answers and documents are encrypted, and opening one is recorded.')}
+        description={t('Membership, baptism and transfer forms from the website, and registrations from the Telegram bot. Approving one adds the person to the register. Answers and documents are encrypted, and opening one is recorded.')}
       />
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {(Object.keys(APP_TYPES) as AppType[]).map((k) => {
           const waiting = data?.open[k] ?? 0;
           const on = type === k;
@@ -137,6 +138,8 @@ export function ApplicationDetail() {
   const [note, setNote] = useState<string | null>(null);
   const [linkTo, setLinkTo] = useState<string>('');
   const [declining, setDeclining] = useState(false);
+  const [groupId, setGroupId] = useState('');
+  const { data: groups } = useApi<{ items: { id: string; name: string }[] }>(data?.status === 'NEW' || data?.status === 'IN_REVIEW' ? '/manage/groups' : null);
 
   if (loading && !data) return <RecordSkeleton answers />;
   if (error || !data) return <ErrorState error={error} />;
@@ -148,7 +151,7 @@ export function ApplicationDetail() {
 
   const decide = (decision: 'approve' | 'decline') =>
     action.run(decision, async () => {
-      const next = await api<AppDetail>(`/manage/applications/${a.id}/decision`, { method: 'POST', json: { decision, note: note ?? undefined, personId: linkTo || undefined } });
+      const next = await api<AppDetail>(`/manage/applications/${a.id}/decision`, { method: 'POST', json: { decision, note: note ?? undefined, personId: linkTo || undefined, groupId: groupId || undefined } });
       setData({ ...a, ...next, matches: a.matches });
       setDeclining(false);
     }, decision === 'approve' ? t('Approved. {name} is in the register.', { name: a.fullName }) : t('Application declined'));
@@ -250,6 +253,12 @@ export function ApplicationDetail() {
                   <label className="label" htmlFor="app-note">{t('Note')} <span className="font-normal text-slate-400">{t('(staff only)')}</span></label>
                   <textarea id="app-note" className="input min-h-20" maxLength={2000} value={note ?? a.reviewNote ?? ''} onChange={(e) => setNote(e.target.value)} placeholder={t('e.g. Met on Sunday, attending the membership class in January.')} />
                 </div>
+                {!!groups?.items.length && (
+                  <div>
+                    <label className="label" htmlFor="app-group">{t('Add to a group')} <span className="font-normal text-slate-400">{t('(optional)')}</span></label>
+                    <Select id="app-group" value={groupId} onChange={setGroupId} options={[{ value: '', label: t('None') }, ...groups.items.map((g) => ({ value: g.id, label: g.name }))]} />
+                  </div>
+                )}
                 {!declining ? (
                   <div className="space-y-2">
                     <SubmitButton type="button" className="btn w-full bg-emerald-600 text-white hover:bg-emerald-700" pending={action.pending === 'approve'} pendingLabel={t('Approving…')} disabled={!!action.pending} onClick={() => void decide('approve')}>
@@ -262,7 +271,7 @@ export function ApplicationDetail() {
                       <button type="button" className={`btn border border-red-200 bg-red-50 !py-2 text-red-700 hover:border-red-300 hover:bg-red-100 ${a.status === 'NEW' ? '' : 'col-span-2'}`} disabled={!!action.pending} onClick={() => setDeclining(true)}>{t('Decline')}</button>
                     </div>
                     <p className="text-xs text-slate-500">
-                      {a.type === 'BAPTISM' ? t('Approving records them as a baptism candidate (new believer). Mark the baptism on their record once it happens.') : t('Approving records them as a member from today.')}
+                      {a.type === 'REGISTRATION' ? t('Approving adds them to the register and connects their Telegram. The bot tells them either way.') : a.type === 'BAPTISM' ? t('Approving records them as a baptism candidate (new believer). Mark the baptism on their record once it happens.') : t('Approving records them as a member from today.')}
                     </p>
                   </div>
                 ) : (

@@ -5,6 +5,8 @@
 interface WebApp {
   initData: string;
   platform: string;
+  colorScheme?: 'light' | 'dark';
+  onEvent?(name: string, f: () => void): void;
   ready(): void;
   expand(): void;
   openLink(url: string): void;
@@ -37,17 +39,35 @@ function readInitData(): string {
 const saved = readInitData();
 export const initData = () => saved || webApp()?.initData || '';
 
-export type Theme = 'dark' | 'light';
+export type Theme = 'auto' | 'dark' | 'light';
 const THEME_KEY = 'learn-theme';
-/** The app is dark, like the church's website, unless the person chose light on their own page. */
-export const savedTheme = (): Theme => { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
+/** "auto" follows their Telegram; they can choose otherwise on their own page. */
+export const savedTheme = (): Theme => { try { const t = localStorage.getItem(THEME_KEY); return t === 'light' || t === 'dark' ? t : 'auto'; } catch { return 'auto'; } };
+function telegramIsDark(): boolean {
+  const scheme = webApp()?.initData ? webApp()?.colorScheme : null;
+  if (scheme) return scheme === 'dark';
+  try {
+    const bg: string | undefined = JSON.parse(launch.get('tgWebAppThemeParams') ?? '{}').bg_color;
+    if (bg && /^#[\da-f]{6}$/i.test(bg)) { const [r, g, b] = [1, 3, 5].map((k) => parseInt(bg.slice(k, k + 2), 16)); return r * 0.299 + g * 0.587 + b * 0.114 < 128; }
+  } catch { /* not readable: the device decides */ }
+  return matchMedia('(prefers-color-scheme: dark)').matches;
+}
 export function applyTheme(theme = savedTheme(), save = false) {
   if (save) try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked */ }
-  document.documentElement.classList.toggle('dark', theme === 'dark');
+  document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'auto' && telegramIsDark()));
   const color = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
   // Telegram's own bars take the colour of the page.
   if (supports('6.1')) { webApp()?.setHeaderColor?.(color); webApp()?.setBackgroundColor?.(color); }
   if (supports('7.10')) webApp()?.setBottomBarColor?.(color);
+}
+
+/** Text sizes people can choose from; everything grows with it. */
+export const SIZES = [100, 112, 126] as const;
+const SIZE_KEY = 'learn-size';
+export const savedSize = (): number => { try { const n = Number(localStorage.getItem(SIZE_KEY)); return n > 0 && n < SIZES.length ? n : 0; } catch { return 0; } };
+export function applySize(size = savedSize(), save = false) {
+  if (save) try { localStorage.setItem(SIZE_KEY, String(size)); } catch { /* storage blocked */ }
+  document.documentElement.style.fontSize = `${SIZES[size]}%`;
 }
 
 /** On phones the app fills the whole screen, and scrolling never closes it by accident. */

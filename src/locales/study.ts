@@ -199,6 +199,15 @@ const rows: Row[] = [
   ['Open the class again before inviting a group.', 'ቡድን ከመጋበዝዎ በፊት ክፍሉን እንደገና ይክፈቱ።', 'Garee afeeruu dura kutaa irra deebi’aa banaa.'],
   ['This student is already on Telegram.', 'ይህ ተማሪ አስቀድሞ በቴሌግራም ላይ ነው።', 'Barataan kun duraanuu Telegraamii irra jira.'],
 
+  /* ---- Registrations from the bot ---- */
+  ['Registration', 'ምዝገባ', 'Galmee'],
+  ['Registration from Telegram', 'ከቴሌግራም የመጣ ምዝገባ', 'Galmee Telegraamii irraa dhufe'],
+  ['About them', 'ስለ እነርሱ', 'Waa’ee isaanii'],
+  ['Add to a group', 'ወደ ቡድን ጨምር', 'Gareetti dabali'],
+  ['Approving adds them to the register and connects their Telegram. The bot tells them either way.', 'ሲያጸድቁ ወደ መዝገቡ ይጨመራሉ፣ ቴሌግራማቸውም ይገናኛል። በሁለቱም ሁኔታ ቦቱ ይነግራቸዋል።', 'Yoo mirkaneessitan galmeetti dabalamu, Telegraamiin isaaniis ni walqabata. Haala lamaaniinuu bootiin itti hima.'],
+  ['Membership, baptism and transfer forms from the website, and registrations from the Telegram bot. Approving one adds the person to the register. Answers and documents are encrypted, and opening one is recorded.', 'ከድረ ገጹ የሚመጡ የአባልነት፣ የጥምቀትና የዝውውር ቅጾች፣ እንዲሁም ከቴሌግራም ቦቱ የሚመጡ ምዝገባዎች። አንዱን ማጽደቅ ሰውየውን ወደ መዝገቡ ይጨምራል። መልሶችና ሰነዶች የተመሰጠሩ ናቸው፣ መክፈትም ይመዘገባል።', 'Unkaalee miseensummaa, cuuphaa fi jijjiirraa marsariitii irraa, akkasumas galmeewwan bootii Telegraamii irraa. Tokko mirkaneessuun namicha galmeetti dabala. Deebii fi sanadoonni icciitiin eegamu, banuunis ni galmeeffama.'],
+  ['That group no longer exists', 'ያ ቡድን ከእንግዲህ የለም', 'Gareen sun kana booda hin jiru'],
+
   /* ---- Telegram phone number ---- */
   ['Telegram phone number', 'የቴሌግራም ስልክ ቁጥር', 'Lakkoofsa bilbila Telegraamii'],
   ['Telegram number', 'የቴሌግራም ቁጥር', 'Lakkoofsa Telegraamii'],

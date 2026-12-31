@@ -2,7 +2,8 @@ import { TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from 'r
 import { parseVideo } from '../lib/video';
 import { call, ClassView, Item, LearnError, QuizResult } from './api';
 import { Bar, Bottom, Confetti, errorText, Icon, LessonText, Problem, ScoreRing, Title, useAct, useLoad, useText, Waiting } from './kit';
-import { buzz, openOutside, tick } from './telegram';
+import { Drawing } from './art';
+import { applySize, buzz, openOutside, savedSize, SIZES, tick } from './telegram';
 
 /* -------------------------------------------------------------------------- lesson and quiz */
 
@@ -26,7 +27,7 @@ export function ItemPage({ id, onBack, onItem }: { id: string; onBack: () => voi
   const { t } = useText();
   const { data, error, load } = useLoad<Item>(`/items/${id}`);
   if (!data) return <><Title onBack={onBack}>{t('Lesson')}</Title>{error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />}</>;
-  return data.kind === 'QUIZ' ? <Quiz item={data} onBack={onBack} onItem={onItem} onReload={load} /> : <Lesson item={data} onBack={onBack} onItem={onItem} />;
+  return <div className={`c${data.colour} flex flex-1 flex-col gap-4`}>{data.kind === 'QUIZ' ? <Quiz item={data} onBack={onBack} onItem={onItem} onReload={load} /> : <Lesson item={data} onBack={onBack} onItem={onItem} />}</div>;
 }
 
 /** A lesson's text cut at its "## headings" into cards. A heading with nothing under it goes above the next one. */
@@ -82,33 +83,35 @@ function Lesson({ item, onBack, onItem }: { item: Item; onBack: () => void; onIt
   });
   return (
     <>
-      <Title onBack={onBack} small={t('Lesson')}>{item.title}</Title>
+      <Title onBack={onBack} small={[item.classTitle, t('Week {n}', { n: item.week })].join(' · ')}>{item.title}</Title>
       {count > 1 && (
         <nav aria-label={t('Parts of this lesson')} className="flex gap-1.5">
-          {cards.map((_, i) => <button key={i} type="button" aria-label={t('Part {n} of {total}', { n: i + 1, total: count })} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)} className="group flex h-6 flex-1 items-center"><span className={`h-1.5 w-full rounded-full transition-colors duration-300 ${i <= at ? 'bg-brand' : 'bg-line'}`} /></button>)}
+          {cards.map((_, i) => <button key={i} type="button" aria-label={t('Part {n} of {total}', { n: i + 1, total: count })} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)} className="flex h-6 flex-1 items-center"><span className={`h-1 w-full rounded-full transition-colors duration-300 ${i <= at ? 'bg-c-solid' : 'bg-track'}`} /></button>)}
         </nav>
       )}
       <div key={at} {...swipe} className={`flex-1 space-y-4 ${motion}`}>
         {at === 0 && item.passage && (
-          <section className="flex items-center gap-4 rounded-3xl bg-navy p-5 text-white">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/12 text-[#f2b544]"><Icon name="book" size={24} /></span>
-            <p><span className="block text-sm text-white/75">{t('Read in your Bible')}</span><span className="block text-xl leading-snug font-bold">{item.passage}</span></p>
+          <section className="flex items-center gap-3 rounded-2xl bg-c-bg px-3.5 py-3">
+            <span className="text-c-fg"><Icon name="open" size={22} /></span>
+            <p><span className="block text-xs text-c-ink">{t('Read in your Bible')}</span><span className="block text-[0.9375rem] font-bold">{item.passage}</span></p>
           </section>
         )}
         {at === 0 && item.videoUrl && <Video url={item.videoUrl} />}
         {card && (
-          <article className="space-y-3 rounded-3xl bg-card p-5">
-            {card.over && <p className="text-sm font-semibold text-accent">{card.over}</p>}
-            {card.title && <h2 className="text-xl leading-snug font-bold break-words">{card.title}</h2>}
+          <article className="space-y-2.5 pt-2">
+            {card.over && <p className="text-xs font-semibold text-soft">{card.over}</p>}
+            {card.title && <h2 className="text-base leading-snug font-bold break-words">{card.title}</h2>}
             <LessonText text={card.text} />
           </article>
         )}
+        {at === 0 && !item.videoUrl && <div className="flex h-40 items-center justify-center overflow-hidden rounded-[1.25rem] bg-c-bg"><span className="flex h-32 w-32 items-center justify-center rounded-full bg-c-mid"><Drawing title={item.title} className="h-20 w-20" /></span></div>}
         {last && item.fileUrl && <button type="button" className="quiet-button press" onClick={() => openOutside(item.fileUrl!)}><Icon name="file" size={18} /> {t('Open the file')}</button>}
       </div>
       <Bottom>
         {error && <p role="alert" className="text-sm text-accent">{error}</p>}
         <div className="flex gap-2">
-          {at > 0 && <button type="button" className="quiet-button press !w-14 shrink-0 !px-0" aria-label={t('Previous')} onClick={() => go(at - 1)}><Icon name="back" /></button>}
+          {at > 0 && <button type="button" className="quiet-button press !w-12 shrink-0 !px-0" aria-label={t('Previous')} onClick={() => go(at - 1)}><Icon name="back" /></button>}
+          <TextSize />
           {!last ? <button type="button" className="main-button press" onClick={() => { tick(); go(at + 1); }}>{t('Next')} <Icon name="next" size={18} /></button>
             : item.done || item.closed ? <button type="button" className="quiet-button press" onClick={onBack}>{t('Back to the class')}</button>
             : <button type="button" className="main-button press" disabled={busy} onClick={() => void finish()}>{busy ? t('Saving…') : <><Icon name="check" size={18} /> {t('I finished this lesson')}</>}</button>}
@@ -116,6 +119,13 @@ function Lesson({ item, onBack, onItem }: { item: Item; onBack: () => void; onIt
       </Bottom>
     </>
   );
+}
+
+/** Goes through the text sizes, one tap at a time. */
+function TextSize() {
+  const { t } = useText();
+  const [size, setSize] = useState(savedSize);
+  return <button type="button" className="quiet-button press !w-12 shrink-0 !px-0" aria-label={`${t('Text size')}: ${size + 1}`} onClick={() => { const next = (size + 1) % SIZES.length; tick(); applySize(next, true); setSize(next); }}>Aa</button>;
 }
 
 function Quiz({ item, onBack, onItem, onReload }: { item: Item; onBack: () => void; onItem: (id: string) => void; onReload: () => Promise<void> }) {
@@ -146,14 +156,14 @@ function Quiz({ item, onBack, onItem, onReload }: { item: Item; onBack: () => vo
     const next = result?.class.nextId ?? null;
     return (
       <>
-        <Title onBack={onBack} small={t('Quiz')}>{item.title}</Title>
-        <section className="relative space-y-4 rounded-3xl bg-card p-6 text-center">
+        <Title onBack={onBack} small={[item.classTitle, t('Week {n}', { n: item.week })].join(' · ')}>{item.title}</Title>
+        <section className="relative space-y-3 rounded-[1.25rem] bg-card p-5 text-center">
           {result?.passed && <Confetti />}
           <ScoreRing score={result ? result.score : item.bestScore ?? 100} passed={!result || result.passed} />
           <div>
-            <p className="text-xl font-bold">{t(!result || result.passed ? 'You passed!' : 'Not yet, keep going')}</p>
-            {result && <p className="text-sm text-soft">{t('{correct} of {total} right', { correct: result.correct, total: result.total })}</p>}
-            {result && !result.passed && <p className="mt-1 text-sm text-soft">{t('Look at the lesson again, then try once more. You need {n}%.', { n: item.passPercent })}</p>}
+            <p className="text-lg font-bold">{t(!result || result.passed ? 'You passed!' : 'Not yet, keep going')}</p>
+            {result && <p className="text-[0.8125rem] text-soft">{t('{correct} of {total} right', { correct: result.correct, total: result.total })}</p>}
+            {result && !result.passed && <p className="mt-1 text-[0.8125rem] text-soft">{t('Look at the lesson again, then try once more. You need {n}%.', { n: item.passPercent })}</p>}
           </div>
         </section>
         <ol className="space-y-3">
@@ -186,22 +196,22 @@ function Quiz({ item, onBack, onItem, onReload }: { item: Item; onBack: () => vo
   const LETTERS = lang === 'am' ? 'ሀለሐመሠረ' : 'ABCDEF';
   return (
     <>
-      <Title onBack={onBack} small={t('Quiz')}>{item.title}</Title>
+      <Title onBack={onBack} small={[item.classTitle, t('Week {n}', { n: item.week })].join(' · ')}>{item.title}</Title>
       <div className="space-y-2">
-        <p className="text-sm text-soft">{t('Question {n} of {total}', { n: at + 1, total: item.questions.length })}</p>
+        <p className="text-[0.8125rem] text-soft">{t('Question {n} of {total}', { n: at + 1, total: item.questions.length })}</p>
         <Bar percent={((at + 1) / item.questions.length) * 100} label={t('Question {n} of {total}', { n: at + 1, total: item.questions.length })} />
       </div>
       <fieldset key={q.id} className="slide-next space-y-3">
-        <legend className="mb-5 text-[1.375rem] leading-snug font-bold break-words">{q.text}</legend>
+        <legend className="mb-4 text-lg leading-snug font-bold break-words">{q.text}</legend>
         {q.options.map((o, i) => (
-          <label key={`${q.id}-${i}`} className="press flex min-h-16 cursor-pointer items-center gap-3 rounded-2xl border-2 border-line bg-card px-3.5 py-3 has-checked:border-accent has-checked:bg-tint has-focus-visible:outline-2 has-focus-visible:outline-accent">
+          <label key={`${q.id}-${i}`} className="press flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border-2 border-transparent bg-card px-3 py-2.5 has-checked:border-c-solid has-checked:bg-c-bg has-focus-visible:outline-2 has-focus-visible:outline-accent">
             <input type="radio" name={q.id} className="peer sr-only" checked={answers[q.id] === i} onChange={() => { tick(); setAnswers({ ...answers, [q.id]: i }); }} />
-            <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-page font-bold text-soft transition-colors peer-checked:bg-brand peer-checked:text-white">{LETTERS[i]}</span>
+            <span aria-hidden className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[0.625rem] bg-page font-semibold text-soft transition-colors peer-checked:bg-c-solid peer-checked:text-white">{LETTERS[i]}</span>
             <span className="min-w-0 font-medium break-words">{o}</span>
           </label>
         ))}
       </fieldset>
-      {at === 0 && <p className="text-sm text-soft">{t('You need {n}% to pass. You can try as often as you like.', { n: item.passPercent })}</p>}
+      {at === 0 && <p className="text-[0.8125rem] text-soft">{t('You need {n}% to pass. You can try as often as you like.', { n: item.passPercent })}</p>}
       <Bottom>
         {error && <p role="alert" className="text-sm text-accent">{error}</p>}
         <div className="flex gap-2">

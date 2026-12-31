@@ -5,19 +5,19 @@ const BASE = ((import.meta.env.VITE_PUBLIC_API_URL || import.meta.env.VITE_API_U
 export type Kind = 'LESSON' | 'QUIZ';
 export interface Step { id: string; kind: Kind; title: string; passage: string | null; done: boolean; open: boolean }
 export interface Me {
-  connected: boolean; name: string; language: string; church: string;
-  classes: { id: string; title: string; imageUrl: string | null; closed: boolean; completed: boolean; percent: number; finished: number; total: number; weeks: number; nextId: string | null; steps: Step[] }[];
+  connected: boolean; groups: string[]; name: string; language: string; church: string;
+  classes: { id: string; colour: number; title: string; imageUrl: string | null; closed: boolean; completed: boolean; percent: number; finished: number; total: number; weeks: number; nextId: string | null; steps: Step[] }[];
   stats: { lessons: number; quizzes: number; perfect: number; weeks: number; classes: number };
-  open: { id: string; title: string; description: string | null; imageUrl: string | null; startsOn: string | null; weeks: number }[];
+  open: { id: string; colour: number; title: string; description: string | null; imageUrl: string | null; startsOn: string | null; weeks: number }[];
 }
 export interface ItemRow extends Step { score: number | null }
 export interface ClassView {
-  id: string; title: string; description: string | null; imageUrl: string | null; passPercent: number; leader: string | null;
+  id: string; colour: number; title: string; description: string | null; imageUrl: string | null; passPercent: number; leader: string | null;
   closed: boolean; completed: boolean; percent: number; finished: number; total: number; nextId: string | null;
   weeks: { id: string; title: string; summary: string | null; opensAt: string | null; started: boolean; items: ItemRow[] }[];
 }
 export interface Item {
-  id: string; classId: string; kind: Kind; title: string; passage: string | null; body: string | null; videoUrl: string | null; fileUrl: string | null;
+  id: string; classId: string; classTitle: string; week: number; colour: number; kind: Kind; title: string; passage: string | null; body: string | null; videoUrl: string | null; fileUrl: string | null;
   done: boolean; closed: boolean; bestScore: number | null; attempts: number; passPercent: number;
   questions: { id: string; text: string; options: string[]; answer?: number; explanation?: string | null }[];
 }

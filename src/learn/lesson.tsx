@@ -93,7 +93,7 @@ function Lesson({ item, onBack, onItem }: { item: Item; onBack: () => void; onIt
       )}
       <div key={at} {...swipe} className={`flex-1 space-y-4 ${motion}`}>
         {at === 0 && item.passage && (
-          <Passage item={item} />
+          <Passage key={item.id} item={item} />
         )}
         {at === 0 && item.videoUrl && <Video url={item.videoUrl} />}
         {card && (

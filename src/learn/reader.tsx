@@ -1,9 +1,11 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { openPdf } from '../lib/pdf';
-import { Item, Verses } from './api';
-import { errorText, Icon, ownTouches, Problem, Sheet, useLayer, useLoad, useText } from './kit';
+import { Item } from './api';
+import { errorText, Icon, ownTouches, Problem, Sheet, Tabs, useLayer, useLoad, useText } from './kit';
 import { openOutside, tick } from './telegram';
+import { Lang } from './text';
+import { allTexts, BIBLES, matched, savedCompare, saveCompare, Verse } from './verses';
 
 /* What a lesson points to, read without leaving it: its Bible passage, and its file. */
 
@@ -11,35 +13,82 @@ import { openOutside, tick } from './telegram';
 export function Passage({ item }: { item: Item }) {
   const { t } = useText();
   const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState(item.passage!);
   const words = <><span className="text-c-fg"><Icon name="open" size={22} /></span><span className="min-w-0 flex-1"><span className="block text-xs text-c-ink">{t(item.verses ? 'Tap to read' : 'Read in your Bible')}</span><span className="block text-[0.9375rem] font-bold break-words">{item.passage}</span></span></>;
   const look = 'flex w-full items-center gap-3 rounded-2xl bg-c-bg px-3.5 py-3 text-left';
   if (!item.verses) return <div className={look}>{words}</div>;
   return (
     <>
       <button type="button" aria-haspopup="dialog" className={`press ${look}`} onClick={() => { tick(); setOpen(true); }}>{words}<span className="text-c-fg"><Icon name="next" size={18} /></span></button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={item.passage!}>{open && <VerseText id={item.id} onClose={() => setOpen(false)} />}</Sheet>
+      <Sheet open={open} onClose={() => setOpen(false)} title={title} long>{open && <VerseText id={item.id} onTitle={setTitle} />}</Sheet>
     </>
   );
 }
 
-function VerseText({ id, onClose }: { id: string; onClose: () => void }) {
+/** The verses, in any language a leader approved, alone or with a second language under each verse. */
+function VerseText({ id, onTitle }: { id: string; onTitle: (title: string) => void }) {
   const { t, lang } = useText();
-  const { data, error, load } = useLoad<Verses>(`/items/${id}/verses?lang=${lang}`, true);
+  const { data, error, load } = useLoad(`/items/${id}/verses`, true, allTexts);
+  const [chosen, setChosen] = useState<Lang>(lang);
+  const [compare, setCompare] = useState(savedCompare);
+  const bibles = BIBLES.filter((b) => data?.[b.code]);
+  const main = bibles.find((b) => b.code === chosen)?.code ?? bibles[0]?.code;
+  const others = bibles.filter((b) => b.code !== main);
+  const second = compare && (others.find((b) => b.code === compare) ?? others[0])?.code;
+  const text = main && data?.[main];
+  const title = text?.parts.map((p) => p.title).join('; ');
+  // Before the screen is drawn, so the title never lags behind the verses.
+  useLayoutEffect(() => { if (title) onTitle(title); }, [title, onTitle]);
   if (error && !data) return <Problem error={errorText(error, t)} onRetry={() => void load()} />;
-  if (!data) return <div className="space-y-3.5 pb-4"><span role="status" className="sr-only">{t('Loading…')}</span>{['w-full', 'w-11/12', 'w-full', 'w-4/5', 'w-full', 'w-2/5'].map((w, i) => <span key={i} aria-hidden className={`bone block h-3.5 rounded-full ${w}`} />)}</div>;
+  if (!text) return <div className="space-y-3.5 pb-4"><span role="status" className="sr-only">{t('Loading…')}</span><span aria-hidden className="bone mb-5 block h-12 rounded-[0.875rem]" />{['w-full', 'w-11/12', 'w-full', 'w-4/5', 'w-full', 'w-2/5'].map((w, i) => <span key={i} aria-hidden className={`bone block h-3.5 rounded-full ${w}`} />)}</div>;
+  const beside = second ? data[second] : undefined;
+  const pick = (l: Lang) => {
+    tick();
+    // Choosing the language now underneath swaps the two.
+    if (l === second) keep(main);
+    setChosen(l);
+  };
+  const keep = (l: Lang | null) => { setCompare(l); saveCompare(l); };
+  const notices = beside ? [text, beside] : [text];
   return (
     <>
-      {data.parts.map((p, i) => (
+      {others.length > 0 && (
+        <div className="space-y-1.5">
+          <Tabs label={t('Language of the verses')} value={main} onChange={pick} items={bibles.map((b) => ({ value: b.code, label: b.name }))} />
+          <button type="button" role="switch" aria-checked={!!second} onClick={() => { tick(); keep(second ? null : others[0].code); }} className="flex min-h-11 w-full items-center justify-between gap-3 text-left text-sm font-semibold">
+            {t('Compare with another language')}
+            <span aria-hidden className={`flex h-[1.625rem] w-11 shrink-0 rounded-full p-[0.1875rem] transition-colors ${second ? 'bg-progress' : 'bg-bone'}`}><span className={`h-5 w-5 rounded-full bg-white transition-transform ${second ? 'translate-x-[1.125rem]' : ''}`} /></span>
+          </button>
+          {second && others.length > 1 && <Tabs label={t('Compare with')} value={second} onChange={(l) => { tick(); keep(l); }} items={others.map((b) => ({ value: b.code, label: b.name }))} />}
+        </div>
+      )}
+      {text.parts.map((p, i) => (
         <section key={i} className="space-y-2">
-          {data.parts.length > 1 && <h3 className="text-[0.8125rem] font-semibold text-c-ink">{p.title}</h3>}
-          <div className="space-y-2 text-base leading-[1.7]">{p.verses.map((v) => <p key={v.n}><span className="mr-1.5 align-[0.15em] text-[0.6875rem] font-bold text-c-fg">{v.n}</span>{v.text}</p>)}</div>
+          {text.parts.length > 1 && <h3 className="text-[0.8125rem] font-semibold text-c-ink">{p.title}</h3>}
+          <div className={beside ? 'space-y-4' : 'space-y-2'}>
+            {matched(p.verses, beside?.parts[i]?.verses ?? []).map((g, k) => (
+              <div key={k} className="space-y-2">
+                {g.first.length > 0 && <Lines verses={g.first} lang={main} className="space-y-2 text-base leading-[1.7]" />}
+                {g.second.length > 0 && <Lines verses={g.second} lang={second!} className="space-y-1.5 rounded-l-sm rounded-r-xl border-l-[3px] border-c-mid bg-c-bg/35 px-3 py-2 text-sm leading-relaxed text-soft" />}
+              </div>
+            ))}
+          </div>
         </section>
       ))}
-      <p className="text-[0.6875rem] leading-snug text-soft"><span className="font-semibold">{data.name}.</span> {data.notice}</p>
-      <button type="button" className="quiet-button press sticky bottom-0" onClick={onClose}>{t('Close')}</button>
+      {/* The Amharic text may only be used with its whole notice, so a long one is folded away, never cut. */}
+      {!beside && text.notice.length < 40 ? <p className="text-xs text-soft">{text.name} · {text.notice}</p> : (
+        <details className="group text-xs text-soft">
+          <summary className="flex min-h-9 cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden"><span className="min-w-0 truncate">{beside ? t('Both Bibles') : text.name} · {t('Copyright')}</span><span className="transition-transform group-open:rotate-180"><Icon name="down" size={14} /></span></summary>
+          {notices.map((n) => <p key={n.name} className="pb-1 text-[0.6875rem] leading-snug">{beside && <b className="font-semibold">{n.name}: </b>}{n.notice}</p>)}
+        </details>
+      )}
     </>
   );
 }
+
+const Lines = ({ verses, lang, className }: { verses: Verse[]; lang: Lang; className: string }) => (
+  <div lang={lang} className={className}>{verses.map((v) => <p key={v.n}><span className="mr-1.5 align-[0.15em] text-[0.6875rem] font-bold text-c-fg">{v.n}</span>{v.text}</p>)}</div>
+);
 
 const kindOf = (url: string) => {
   const end = url.split(/[?#]/)[0].split('.').pop()?.toLowerCase() ?? '';

@@ -81,18 +81,18 @@ export function Problem({ error, onRetry }: { error: string; onRetry?: () => voi
 
 /** Answers already seen, so pages opened again show at once and refresh behind. Lessons are never kept: their state must be current. */
 const seen = new Map<string, unknown>();
-/** Loads an address, and again when it changes. `path` includes the language. */
-export function useLoad<D>(path: string, keep = false) {
+/** Loads an address, and again when it changes. `path` includes the language. `get` must be the same function each time. */
+export function useLoad<D>(path: string, keep = false, get: (path: string) => Promise<D> = call) {
   const [state, setState] = useState<{ path: string; data?: D }>(() => ({ path, data: seen.get(path) as D | undefined }));
   const [error, setError] = useState<LearnError>();
   const load = useCallback(async () => {
     setError(undefined);
     try {
-      const data = await call<D>(path);
+      const data = await get(path);
       if (keep) seen.set(path, data);
       setState({ path, data });
     } catch (e) { setError(e as LearnError); }
-  }, [path, keep]);
+  }, [path, keep, get]);
   useEffect(() => { void load(); }, [load]);
   return { data: state.path === path ? state.data : (seen.get(path) as D | undefined), error, load };
 }
@@ -163,14 +163,23 @@ export function useLayer(open: boolean, onClose: () => void) {
 /** Swipes inside a panel belong to the panel, not to the lesson behind it. */
 export const ownTouches = { onTouchStart: (e: TouchEvent) => e.stopPropagation(), onTouchEnd: (e: TouchEvent) => e.stopPropagation() };
 
-/** A panel that slides up from the bottom. Closes on Escape and on a tap outside. */
-export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+/** A panel that slides up from the bottom. Closes on Escape and on a tap outside. `long`: its title and a close button stay in view while it scrolls. */
+export function Sheet({ open, onClose, title, long, children }: { open: boolean; onClose: () => void; title: string; long?: boolean; children: ReactNode }) {
+  const { t } = useText();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (open) ref.current?.showModal(); else ref.current?.close(); }, [open]);
   useLayer(open, onClose);
   return (
     <dialog ref={ref} {...ownTouches} aria-label={title} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }} className="sheet m-0 mx-auto mt-auto w-full max-w-xl rounded-t-3xl bg-card p-0 text-text">
-      <div className="space-y-4 p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"><h2 className="text-base font-bold">{title}</h2>{children}</div>
+      <div className="space-y-4 p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        {long ? (
+          <header className="sticky top-0 z-10 -mx-5 -mt-5 mb-0 flex items-center justify-between gap-3 bg-card px-5 pt-4 pb-2">
+            <h2 className="min-w-0 text-base font-bold break-words">{title}</h2>
+            <button type="button" aria-label={t('Close')} onClick={onClose} className="press -mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-track"><Icon name="x" size={18} /></button>
+          </header>
+        ) : <h2 className="text-base font-bold">{title}</h2>}
+        {children}
+      </div>
     </dialog>
   );
 }

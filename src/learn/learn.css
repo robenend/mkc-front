@@ -17,6 +17,7 @@
   --color-good: var(--good);
   --color-goodtint: var(--goodtint);
   --color-progress: var(--progress);
+  --color-bone: var(--bone);
 }
 
 /* Used as they are, so each class's own values (.c0 to .c4) apply where they are set. */
@@ -87,6 +88,8 @@ body { background: var(--page); color: var(--text); font-size: 0.875rem; line-he
 /* A file over the whole screen, below Telegram's buttons. */
 .reader { padding-top: var(--top); }
 .sheet[open] { animation: sheet 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* The panel is as dark as a chosen tab, so there it needs a lighter one. */
+.dark .sheet [role='tab'][aria-selected='true'] { background: #2a3d5c; }
 .sheet::backdrop { background: rgb(3 8 18 / 0.6); }
 @keyframes sheet { from { transform: translateY(100%); } }
 

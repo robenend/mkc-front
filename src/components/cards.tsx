@@ -15,17 +15,24 @@ export function speakerLine(s?: SpeakerRef) {
   return s.guest ? `${s.name} (${[translate('guest'), s.affiliation].filter(Boolean).join(', ')})` : s.name;
 }
 
+/** "128 views", or nothing when it is hidden or nobody has opened it yet. */
+export const viewsText = (views?: number) => (views ? translate(views === 1 ? '{n} view' : '{n} views', { n: views.toLocaleString('en-US') }) : null);
+
 export interface SermonSummary {
   id: string; slug: string; title: string; preachedOn: string; scripture?: string | null; description?: string | null;
+  /** Only sent when the editor chose to show it. */
+  views?: number;
   audioUrl?: string | null; videoUrl?: string | null; imageUrl?: string | null; imageAlt?: string | null;
   speaker?: SpeakerRef; category?: Ref; branch?: Ref;
 }
 export interface EventSummary {
   id: string; slug: string; title: string; summary?: string | null; startsAt: string; endsAt?: string | null;
+  views?: number;
   location?: string | null; imageUrl?: string | null; imageAlt?: string | null; cancelled?: boolean; branch?: Ref;
 }
 export interface NewsSummary {
   id: string; slug: string; title: string; excerpt?: string | null; imageUrl?: string | null; imageAlt?: string | null;
+  views?: number;
   publishAt?: string | null; createdAt: string; category?: Ref; branch?: Ref;
 }
 export interface StaffSummary {
@@ -72,7 +79,7 @@ export function SermonCard({ s }: { s: SermonSummary }) {
       <div className="pt-5">
         {s.scripture && <p className="text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">{s.scripture}</p>}
         <h3 className="mt-2 font-display text-xl leading-snug font-semibold tracking-tight text-ink-950 transition-colors group-hover:text-brand-700">{s.title}</h3>
-        <p className="mt-1.5 text-sm text-slate-500">{[speakerLine(s.speaker), formatDate(s.preachedOn)].filter(Boolean).join(' · ')}</p>
+        <p className="mt-1.5 text-sm text-slate-500">{[speakerLine(s.speaker), formatDate(s.preachedOn), viewsText(s.views)].filter(Boolean).join(' · ')}</p>
       </div>
     </Link>
   );
@@ -151,7 +158,7 @@ export function NewsCard({ n, big }: { n: NewsSummary; big?: boolean }) {
         )}
       </div>
       <p className="mt-5 text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">
-        {[n.category?.name ?? tr('News'), formatDate(n.publishAt ?? n.createdAt)].join(' · ')}
+        {[n.category?.name ?? tr('News'), formatDate(n.publishAt ?? n.createdAt), viewsText(n.views)].filter(Boolean).join(' · ')}
       </p>
       <h3 className={`mt-2 font-display leading-snug font-semibold tracking-tight text-ink-950 transition-colors group-hover:text-brand-700 ${big ? 'text-2xl sm:text-3xl' : 'text-xl'}`}>{n.title}</h3>
       {n.excerpt && <p className={`mt-2 text-slate-600 ${big ? 'line-clamp-3 text-lg' : 'line-clamp-2 text-sm'}`}>{n.excerpt}</p>}

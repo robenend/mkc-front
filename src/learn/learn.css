@@ -19,16 +19,18 @@
 }
 
 :root {
-  --page: #f2f4f7; --card: #ffffff; --line: #e1e6ed; --text: #0b1e38; --soft: #5a677a;
-  --accent: #bf0a30; --tint: #fdecef; --navy: #0a2244; --good: #0b7a4b; --goodtint: #e3f5ec;
+  --page: #f3f5f9; --card: #ffffff; --line: #dde3ec; --text: #0b1e38; --soft: #56647a;
+  --accent: #bf0a30; --tint: #fdecef; --navy: #0a2244; --good: #0b7a4b; --goodtint: #e3f5ec; --glow: rgb(191 10 48 / 0.10);
+  /* The strip under Telegram's floating buttons when the app fills the screen. */
+  --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
 }
 :root.dark {
   color-scheme: dark;
-  --page: #0c1420; --card: #162131; --line: #293649; --text: #eef2f7; --soft: #a3b0c2;
-  --accent: #ff8296; --tint: #3a1a26; --navy: #17335c; --good: #62d3a0; --goodtint: #12342a;
+  --page: #070f1f; --card: #131f37; --line: #26365a; --text: #f2f5fa; --soft: #a4b3cb;
+  --accent: #ff7a8f; --tint: #3c1526; --navy: #1a3160; --good: #62d3a0; --goodtint: #12342a; --glow: rgb(191 10 48 / 0.34);
 }
 
-body { background: var(--page); color: var(--text); -webkit-tap-highlight-color: transparent; }
+body { background: radial-gradient(90% 420px at 10% -60px, var(--glow), transparent) no-repeat, var(--page); color: var(--text); -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 @utility main-button {
@@ -53,9 +55,22 @@ body { background: var(--page); color: var(--text); -webkit-tap-highlight-color:
 .slide-prev { animation: slide-in 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); --from: -36px; }
 @keyframes slide-in { from { opacity: 0; transform: translateX(var(--from)); } }
 
-/* The next step on the path. */
-.step-next { animation: step-next 1.8s ease-out infinite; }
-@keyframes step-next { 0% { box-shadow: 0 0 0 0 rgb(191 10 48 / 0.45); } 70%, 100% { box-shadow: 0 0 0 14px rgb(191 10 48 / 0); } }
+/* The next lesson's tile. */
+.tile-next { outline: 3px solid #f2b544; outline-offset: 2px; }
+/* The class banner: the church's crimson running into navy. */
+.hero { background: radial-gradient(110% 130% at 100% 0%, #d61a42, transparent 62%), linear-gradient(120deg, #0d2a57, #3b0a2a); }
+.badge { background: radial-gradient(circle at 35% 25%, #ffe0a0, #f2b544 55%, #c98413); }
+
+.page { padding-top: calc(var(--top) + 1rem); }
+.top-strip { position: fixed; inset: 0 0 auto; z-index: 25; height: var(--top); background: color-mix(in srgb, var(--page) 82%, transparent); backdrop-filter: blur(12px); }
+.menu { bottom: max(0.75rem, env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(16px); }
+.shelf { scrollbar-width: none; }
+.shelf::-webkit-scrollbar { display: none; }
+.sheet { max-height: 85vh; }
+.sheet[open] { animation: sheet 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
+.sheet::backdrop { background: rgb(3 8 18 / 0.6); }
+@keyframes sheet { from { transform: translateY(100%); } }
+
 .shake { animation: shake 0.35s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }
 

@@ -1,7 +1,8 @@
+import { useSeen } from '../../lib/reach';
 import { BannerSkeleton, NewsSkeleton } from '../../components/skeletons';
 import { BrandLoader } from '../../components/BrandLoader';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { NewsCard, NewsSummary } from '../../components/cards';
+import { NewsCard, NewsSummary, viewsText } from '../../components/cards';
 import { ArrowIcon, Aurora, ClockIcon, FilterPills, PageHero, Placeholder, Reveal, SectionLabel, ShareButtons } from '../../components/modern';
 import { Seo } from '../../components/Seo';
 import { Empty, ErrorState, Img, Pagination, Prose } from '../../components/ui';
@@ -49,7 +50,7 @@ export function NewsPage() {
                     <span className="absolute top-5 left-5 rounded-full bg-gold-400 px-3 py-1 font-display text-[0.6875rem] font-bold tracking-[0.14em] text-ink-950 uppercase">{tr('Latest')}</span>
                   </div>
                   <div className="lg:col-span-5">
-                    <p className="text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">{[lead.category?.name ?? tr('News'), formatDate(lead.publishAt ?? lead.createdAt)].join(' · ')}</p>
+                    <p className="text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">{[lead.category?.name ?? tr('News'), formatDate(lead.publishAt ?? lead.createdAt), viewsText(lead.views)].filter(Boolean).join(' · ')}</p>
                     <h2 className="mt-4 font-display text-3xl leading-tight font-semibold tracking-[-0.02em] text-ink-950 transition-colors group-hover:text-brand-700 sm:text-4xl lg:text-5xl">{lead.title}</h2>
                     {lead.excerpt && <p className="mt-5 line-clamp-4 text-lg leading-relaxed text-slate-600">{lead.excerpt}</p>}
                     <span className="mt-8 inline-flex items-center gap-3 font-display text-sm font-semibold text-ink-950">
@@ -197,6 +198,7 @@ export function NewsPostPage() {
   const { t: tr } = useT();
   const { slug } = useParams();
   const { data: n, error, loading, reload } = useApi<NewsDetail>(`/public/news/${slug}`);
+  useSeen('NewsPost', n?.id);
   if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !n) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const date = n.publishAt ?? n.createdAt;
@@ -213,6 +215,7 @@ export function NewsPostPage() {
             <Link to={`/news?category=${n.category.slug}`} className="rounded-full bg-gold-400 px-3 py-1 font-display text-xs font-bold text-ink-950">{n.category.name}</Link>
           )}
           <time dateTime={date}>{formatDate(date)}</time>
+          {!!n.views && <span>{viewsText(n.views)}</span>}
           <span className="inline-flex items-center gap-1.5"><ClockIcon className="h-4 w-4 text-gold-400" />{tr('{n} min read', { n: readMinutes(n.body ?? '') })}</span>
           {n.ministry && <Link to={`/ministries/${n.ministry.slug}`} className="hover:text-white">{n.ministry.name}</Link>}
         </p>

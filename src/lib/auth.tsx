@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { markStaff } from './reach';
 import { api, ApiError, clearApiCache, prefetch, readCache, writeCache } from './api';
 
 export type Role = 'SUPER_ADMIN' | 'NATIONAL_ADMIN' | 'BRANCH_ADMIN' | 'PASTOR' | 'CONTENT_EDITOR' | 'ACCOUNTANT' | 'VIEWER';
@@ -63,6 +64,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     void refresh();
   }, [refresh]);
+  useEffect(() => { if (!loading) markStaff(!!me); }, [me, loading]);
 
   const value: AuthState = {
     me,

@@ -4,12 +4,17 @@
  */
 interface WebApp {
   initData: string;
+  platform: string;
   ready(): void;
   expand(): void;
   openLink(url: string): void;
   isVersionAtLeast(v: string): boolean;
   requestContact?(done: (shared: boolean) => void): void;
+  requestFullscreen?(): void;
+  disableVerticalSwipes?(): void;
   setHeaderColor?(color: string): void;
+  setBackgroundColor?(color: string): void;
+  setBottomBarColor?(color: string): void;
   BackButton?: { show(): void; hide(): void; onClick(f: () => void): void; offClick(f: () => void): void };
   HapticFeedback?: { notificationOccurred(type: 'success' | 'error'): void; selectionChanged(): void };
 }
@@ -32,19 +37,32 @@ function readInitData(): string {
 const saved = readInitData();
 export const initData = () => saved || webApp()?.initData || '';
 
-/** Dark or light, as the person's Telegram is. */
-export function applyTheme() {
-  let dark = matchMedia('(prefers-color-scheme: dark)').matches;
+export type Theme = 'dark' | 'light';
+const THEME_KEY = 'learn-theme';
+/** The app is dark, like the church's website, unless the person chose light on their own page. */
+export const savedTheme = (): Theme => { try { return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
+export function applyTheme(theme = savedTheme(), save = false) {
+  if (save) try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked */ }
+  document.documentElement.classList.toggle('dark', theme === 'dark');
+  const color = getComputedStyle(document.documentElement).getPropertyValue('--page').trim();
+  // Telegram's own bars take the colour of the page.
+  if (supports('6.1')) { webApp()?.setHeaderColor?.(color); webApp()?.setBackgroundColor?.(color); }
+  if (supports('7.10')) webApp()?.setBottomBarColor?.(color);
+}
+
+/** On phones the app fills the whole screen, and scrolling never closes it by accident. */
+export function openFully(app: WebApp) {
+  app.ready();
+  app.expand();
   try {
-    const bg: string | undefined = JSON.parse(launch.get('tgWebAppThemeParams') ?? '{}').bg_color;
-    if (bg && /^#[\da-f]{6}$/i.test(bg)) {
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(bg.slice(i, i + 2), 16));
-      dark = r * 0.299 + g * 0.587 + b * 0.114 < 128;
-    }
-  } catch {
-    // not readable: keep the device's setting
-  }
-  document.documentElement.classList.toggle('dark', dark);
+    if (supports('7.7')) app.disableVerticalSwipes?.();
+    if (supports('8.0') && ['android', 'ios'].includes(app.platform)) app.requestFullscreen?.();
+  } catch { /* not possible here: it stays as opened */ }
+}
+
+/** Their Telegram picture, when they let apps see it. */
+export function photo(): string | null {
+  try { const url = JSON.parse(new URLSearchParams(initData()).get('user') ?? '{}').photo_url; return /^https:\/\//.test(url) ? url : null; } catch { return null; }
 }
 
 /** Runs once Telegram's script is there; gives up after a while. */

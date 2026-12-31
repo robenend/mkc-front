@@ -1,6 +1,7 @@
 import { formatDate, formatDateTime, formatMoney } from '../../lib/format';
 import { Field } from './fields';
 import { Column, ResourceDef, StatusBadge } from './ResourceManager';
+import { ReachCell } from './Reach';
 import { Avatar, Dash, Pill, RelativeTime, Tag, TitleCell } from './cells';
 import { Link } from 'react-router';
 import { MIcon } from './ManageLayout';
@@ -153,6 +154,7 @@ export const RESOURCE_DEFS: Record<string, ResourceDef> = {
         </span>
       ) : <Dash />) },
       { label: 'Preached', sort: 'preachedOn', className: 'whitespace-nowrap', render: (s) => formatDate(s.preachedOn) },
+      { label: 'People reached', className: 'tabular-nums', render: (x) => <ReachCell entity="Sermon" id={x.id} /> },
       statusCol,
       updatedCol,
     ],
@@ -183,6 +185,7 @@ export const RESOURCE_DEFS: Record<string, ResourceDef> = {
     columns: [
       { label: 'Title', sort: 'title', render: (e, t) => <TitleCell to={link('events')(e)} title={<>{e.title}{e.cancelled && <span className="ml-2 align-middle"><Pill tone="red">{t('Cancelled')}</Pill></span>}</>} sub={e.location} image={e.imageUrl ?? null} icon="events" /> },
       { label: 'Starts', sort: 'startsAt', className: 'whitespace-nowrap', render: (e) => formatDateTime(e.startsAt) },
+      { label: 'People reached', className: 'tabular-nums', render: (x) => <ReachCell entity="Event" id={x.id} /> },
       statusCol,
       updatedCol,
     ],
@@ -216,6 +219,7 @@ export const RESOURCE_DEFS: Record<string, ResourceDef> = {
       { label: 'Title', sort: 'title', render: (n) => <TitleCell to={link('news')(n)} title={n.title} sub={n.excerpt} image={n.imageUrl ?? null} icon="news" /> },
       { label: 'Category', sort: 'category.name', render: (n) => n.category?.name ? <Tag>{n.category.name}</Tag> : <Dash /> },
       { label: 'Published', sort: 'publishAt', className: 'whitespace-nowrap', render: (n) => (n.publishAt ? formatDate(n.publishAt) : <Dash />) },
+      { label: 'People reached', className: 'tabular-nums', render: (x) => <ReachCell entity="NewsPost" id={x.id} /> },
       statusCol,
       updatedCol,
     ],

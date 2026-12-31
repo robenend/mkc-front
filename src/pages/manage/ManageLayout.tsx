@@ -92,6 +92,7 @@ const GROUPS: { title?: string; items: { to: string; label: string; resource: Re
     items: [
       { to: '/manage/dashboard', label: 'Dashboard', resource: 'dashboard', icon: 'dashboard' },
       { to: '/manage/approvals', label: 'Approvals', resource: 'dashboard', icon: 'inbox' },
+      { to: '/manage/reach', label: 'Reach', resource: 'dashboard', icon: 'eye' },
     ],
   },
   {
@@ -147,6 +148,7 @@ function manageData(to: string): string | null {
     '/manage/classes': '/manage/classes?status=CURRENT',
     '/manage/study': '/manage/study',
     '/manage/groups': '/manage/groups',
+    '/manage/reach': '/manage/reach?days=30',
     '/manage/applications': '/manage/applications?status=OPEN&page=1',
     '/manage/donations': '/manage/donations?page=1',
     '/manage/media': '/manage/media?page=1',

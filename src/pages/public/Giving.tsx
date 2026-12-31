@@ -1,3 +1,4 @@
+import { useSeen } from '../../lib/reach';
 import { CampaignsSkeleton } from '../../components/skeletons';
 import { BrandLoader } from '../../components/BrandLoader';
 import { FormEvent, ReactNode, useRef, useState } from 'react';
@@ -181,6 +182,7 @@ export function CampaignPage() {
   const { t: tr } = useT();
   const { slug } = useParams();
   const { data: c, error, loading, reload } = useApi<CampaignDetail>(`/public/campaigns/${slug}`);
+  useSeen('Campaign', c?.id);
   if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !c) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const goal = c.goalAmount ? Number(c.goalAmount) : null;

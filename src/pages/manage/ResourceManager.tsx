@@ -1,3 +1,4 @@
+import { ReachCell } from './Reach';
 import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ErrorState, Pagination } from '../../components/ui';
@@ -223,6 +224,9 @@ function fieldDefaults(fields: Field[]) {
   );
 }
 
+/** Content whose view count can be shown to visitors, with its name in the visit counts. */
+const SHOWS_VIEWS: Record<string, string> = { sermons: 'Sermon', news: 'NewsPost', events: 'Event' };
+
 export function ResourceEdit({ def }: { def: ResourceDef }) {
   const { id } = useParams();
   const { can } = useAuth();
@@ -284,6 +288,7 @@ function ResourceForm({ def, item }: { def: ResourceDef; item: any | null }) {
       out.status = values.status;
       out.publishAt = values.publishAt;
       out.featured = values.featured;
+      if (SHOWS_VIEWS[def.path]) out.showViews = !!values.showViews;
     }
     return out;
   };
@@ -478,6 +483,7 @@ function ResourceForm({ def, item }: { def: ResourceDef; item: any | null }) {
                   </div>
                 )}
                 <Toggle id="f-featured" checked={!!values.featured} onChange={(v) => setValue('featured', v)} label={t('Featured')} description={t('Highlighted at the top of lists.')} />
+                {SHOWS_VIEWS[def.path] && <Toggle id="f-showViews" checked={!!values.showViews} onChange={(v) => setValue('showViews', v)} label={t('Show the number of views')} description={<>{t('Visitors see how many times it was opened. You always see it, here and under Reach.')}{item && <span className="mt-1 block font-semibold text-ink-900">{t('People reached')}: <ReachCell entity={SHOWS_VIEWS[def.path]} id={item.id} /></span>}</>} />}
                 {!canPublish && values.status === 'DRAFT' && item && (
                   <SubmitButton type="button" className="btn-secondary w-full" pending={busy === 'IN_REVIEW'} pendingLabel={t('Submitting…')} onClick={() => void save('IN_REVIEW')}>{t('Submit for review')}</SubmitButton>
                 )}

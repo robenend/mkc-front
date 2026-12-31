@@ -45,6 +45,7 @@ const StudyPage = lazy(() => manage().then((m) => ({ default: m.StudyPage })));
 const GroupsList = lazy(() => manage().then((m) => ({ default: m.GroupsList })));
 const GroupNew = lazy(() => manage().then((m) => ({ default: m.GroupNew })));
 const GroupPage = lazy(() => manage().then((m) => ({ default: m.GroupPage })));
+const Reach = lazy(() => manage().then((m) => ({ default: m.Reach })));
 
 const PageFallback = () => <RouteSkeleton pathname={useLocation().pathname} />;
 const wait = (el: ReactNode) => <Suspense fallback={<PageFallback />}>{el}</Suspense>;
@@ -115,6 +116,7 @@ const router = createBrowserRouter([
           { path: 'study', element: wait(<StudyList />) },
           { path: 'study/new', element: wait(<StudyNew />) },
           { path: 'study/:id', element: wait(<StudyPage />) },
+          { path: 'reach', element: wait(<Reach />) },
           { path: 'donations', element: wait(<Donations />) },
           { path: 'media', element: wait(<Media />) },
           { path: 'users', element: wait(<Users />) },

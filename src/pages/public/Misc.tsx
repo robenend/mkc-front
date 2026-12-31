@@ -119,6 +119,7 @@ export function PrivacyPage() {
       <PageHero eyebrow={tr('Your data')} title={tr('Privacy policy')} subtitle={privacy?.lastUpdated ? tr('Last updated {date}', { date: privacy.lastUpdated }) : undefined} size="sm" />
       <div className="container-page section">
         <div className="mx-auto max-w-3xl">
+          <div className="mb-10 rounded-3xl bg-slate-50 p-6 text-slate-700"><h2 className="font-display text-lg font-semibold text-ink-900">{tr('How we count visits')}</h2><p className="mt-2">{tr('To see what is useful, we count how often pages, sermons and news are opened, on this website and in our Telegram app. We use a random number kept in your browser. We don’t record your name, your account or your address with these counts.')}</p></div>
           {loading ? <TextSkeleton /> : privacy?.policy ? <Prose text={privacy.policy} className="text-lg leading-relaxed [&_p]:text-slate-700" /> : <Empty>{tr('The privacy policy is being prepared.')}</Empty>}
         </div>
       </div>

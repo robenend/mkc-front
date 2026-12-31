@@ -11,7 +11,7 @@ const AUTOPLAY: Partial<Record<string, [string, string]>> = {
  * Plays a pasted video link on the page. Shows a poster with a play button first and loads the
  * provider's player only when pressed, so pages stay fast and nothing is sent to the provider until then.
  */
-export function VideoPlayer({ url, title, poster, className = '' }: { url?: string | null; title: string; poster?: string | null; className?: string }) {
+export function VideoPlayer({ url, title, poster, className = '', onPlay }: { url?: string | null; title: string; poster?: string | null; className?: string; onPlay?: () => void }) {
   const { t: tr } = useT();
   const [playing, setPlaying] = useState(false);
   const v = parseVideo(url);
@@ -22,7 +22,7 @@ export function VideoPlayer({ url, title, poster, className = '' }: { url?: stri
   if (v.provider === 'file') {
     return (
       <div className={frame}>
-        <video controls preload="metadata" playsInline poster={image ?? undefined} className="absolute inset-0 h-full w-full bg-black object-contain" src={v.src}>
+        <video onPlay={onPlay} controls preload="metadata" playsInline poster={image ?? undefined} className="absolute inset-0 h-full w-full bg-black object-contain" src={v.src}>
           <a href={v.src}>{tr('Download the video')}</a>
         </video>
       </div>
@@ -49,7 +49,7 @@ export function VideoPlayer({ url, title, poster, className = '' }: { url?: stri
   }
 
   return (
-    <button type="button" onClick={() => setPlaying(true)} className={`group ${frame} block text-left`} aria-label={tr('Play video: {title}', { title })}>
+    <button type="button" onClick={() => { setPlaying(true); onPlay?.(); }} className={`group ${frame} block text-left`} aria-label={tr('Play video: {title}', { title })}>
       {image ? (
         <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover transition duration-700 group-hover:scale-[1.03]" />
       ) : (

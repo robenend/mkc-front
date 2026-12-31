@@ -1,3 +1,4 @@
+import { useSeen } from '../../lib/reach';
 import { MinistriesSkeleton } from '../../components/skeletons';
 import { BrandLoader } from '../../components/BrandLoader';
 import { Link, useParams } from 'react-router';
@@ -267,6 +268,7 @@ export function MinistryPage() {
   const { t: tr } = useT();
   const { slug } = useParams();
   const { data, error, loading, reload } = useApi<MinistryDetail>(`/public/ministries/${slug}`);
+  useSeen('Ministry', data?.ministry.id);
   if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !data) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const { ministry: m } = data;

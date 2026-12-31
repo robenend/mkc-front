@@ -1,8 +1,9 @@
+import { useSeen } from '../../lib/reach';
 import { EventsSkeleton, NextEventSkeleton } from '../../components/skeletons';
 import { BrandLoader } from '../../components/BrandLoader';
 import { ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { EventCard, EventRow, EventSummary } from '../../components/cards';
+import { EventCard, EventRow, EventSummary, viewsText } from '../../components/cards';
 import { ArrowIcon, ClockIcon, FilterPills, MailIcon, PageHero, PhoneIcon, PinIcon, Placeholder, Reveal, SectionHead, ShareButtons } from '../../components/modern';
 import { Seo } from '../../components/Seo';
 import { Empty, ErrorState, Img, Pagination, Prose } from '../../components/ui';
@@ -182,6 +183,7 @@ export function EventPage() {
   const { t: tr } = useT();
   const { slug } = useParams();
   const { data: e, error, loading, reload } = useApi<EventDetail>(`/public/events/${slug}`);
+  useSeen('Event', e?.id);
   if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !e) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const register = safeHref(e.registrationUrl);
@@ -205,6 +207,7 @@ export function EventPage() {
             <span className="font-display text-sm font-semibold">{d.toLocaleString(locale(), { weekday: 'long' })}, {formatClock(d)}</span>
           </span>
           {e.location && <span className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm ring-1 ring-white/15 backdrop-blur-md"><PinIcon className="h-4 w-4 text-gold-400" />{e.location}</span>}
+          {!!e.views && <span className="rounded-full bg-white/10 px-4 py-2 text-sm ring-1 ring-white/15 backdrop-blur-md">{viewsText(e.views)}</span>}
           {e.cancelled && <span className="rounded-full bg-red-100 px-4 py-2 text-sm font-semibold text-red-800">{tr('This event has been cancelled')}</span>}
           {!e.cancelled && past && <span className="rounded-full bg-white/15 px-4 py-2 text-sm font-semibold text-white">{tr('This event has ended')}</span>}
         </div>

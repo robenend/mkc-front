@@ -2,10 +2,11 @@ import { SermonsSkeleton } from '../../components/skeletons';
 import { BrandLoader } from '../../components/BrandLoader';
 import { FormEvent, ReactNode } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { SermonCard, SermonSummary, sermonThumb, speakerLine } from '../../components/cards';
+import { SermonCard, SermonSummary, sermonThumb, speakerLine, viewsText } from '../../components/cards';
 import { ArrowIcon, NeighbourLinks, PageHero, Placeholder, PlayIcon, Reveal, SectionHead, ShareButtons } from '../../components/modern';
 import { Select } from '../../components/Select';
 import { Seo } from '../../components/Seo';
+import { seen, useSeen } from '../../lib/reach';
 import { VideoPlayer } from '../../components/VideoPlayer';
 import { Empty, ErrorState, Img, Pagination, Prose } from '../../components/ui';
 import { Page, qs, useApi } from '../../lib/api';
@@ -41,7 +42,7 @@ function LatestSermon({ s }: { s: SermonSummary }) {
           </span>
         </div>
         <div className="lg:col-span-5">
-          <p className="text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">{[s.category?.name ?? tr('Sermon'), formatDate(s.preachedOn)].join(' · ')}</p>
+          <p className="text-xs font-semibold tracking-[0.14em] text-brand-700 uppercase">{[s.category?.name ?? tr('Sermon'), formatDate(s.preachedOn), viewsText(s.views)].filter(Boolean).join(' · ')}</p>
           <h2 className="mt-4 font-display text-3xl leading-tight font-semibold tracking-[-0.02em] text-ink-950 transition-colors group-hover:text-brand-700 sm:text-4xl lg:text-5xl">{s.title}</h2>
           <p className="mt-4 text-lg text-slate-600">
             {[speakerLine(s.speaker), s.scripture].filter(Boolean).join(' · ')}
@@ -206,7 +207,7 @@ function SermonSidebar({ s }: { s: SermonDetail }) {
           {s.audioUrl && (
             <>
               <p className="font-display text-xs font-semibold tracking-[0.2em] text-gold-400 uppercase">{tr('Listen')}</p>
-              <audio controls preload="none" className="mt-4 w-full" src={s.audioUrl} />
+              <audio onPlay={() => seen('Sermon', s.id, 'play')} controls preload="none" className="mt-4 w-full" src={s.audioUrl} />
               <a href={safeHref(s.audioUrl)} className="mt-3 inline-block text-sm font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:text-white" download>{tr('Download audio')}</a>
             </>
           )}
@@ -228,6 +229,7 @@ export function SermonPage() {
   const { t: tr } = useT();
   const { slug } = useParams();
   const { data: s, error, loading, reload } = useApi<SermonDetail>(`/public/sermons/${slug}`);
+  useSeen('Sermon', s?.id);
   if (loading) return <div className="container-page"><BrandLoader /></div>;
   if (error || !s) return <div className="container-page section"><ErrorState error={error} onRetry={reload} /></div>;
   const video = parseVideo(s.videoUrl);
@@ -240,6 +242,7 @@ export function SermonPage() {
         <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-white/70">
           {s.speaker && <span className="font-medium text-white">{s.speaker.name}</span>}
           <time dateTime={s.preachedOn}>{formatDate(s.preachedOn)}</time>
+          {!!s.views && <span>{viewsText(s.views)}</span>}
           {s.scripture && <span className="rounded-full bg-white/10 px-3 py-1 font-display text-xs font-semibold text-white ring-1 ring-white/15 backdrop-blur-md">{s.scripture}</span>}
           {s.speaker?.guest && <span className="rounded-full bg-gold-400 px-3 py-1 font-display text-xs font-bold text-ink-950">{tr('Guest preacher')}</span>}
         </div>
@@ -250,7 +253,7 @@ export function SermonPage() {
           {hasMedia && (
             <Reveal className="is-in mb-12 overflow-hidden rounded-[2rem] shadow-2xl shadow-ink-950/30">
               {video ? (
-                <VideoPlayer url={s.videoUrl} title={s.title} poster={s.imageUrl} />
+                <VideoPlayer onPlay={() => seen('Sermon', s.id, 'play')} url={s.videoUrl} title={s.title} poster={s.imageUrl} />
               ) : (
                 <Img src={s.imageUrl} alt={s.imageAlt} className="aspect-video w-full object-cover" eager />
               )}

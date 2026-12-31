@@ -1,7 +1,7 @@
 import { HomeSkeleton } from '../../components/skeletons';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
-import { CampaignSummary, EventSummary, MinistrySummary, NewsSummary, SermonSummary, sermonThumb, speakerLine } from '../../components/cards';
+import { CampaignSummary, EventSummary, MinistrySummary, NewsSummary, SermonSummary, sermonThumb, speakerLine, viewsText } from '../../components/cards';
 import { ArrowIcon, Aurora, ClockIcon, MailIcon, PhoneIcon, PinIcon, Placeholder, PlayIcon, QUOTE, Reveal, SectionHead, SectionLabel, Star, useDarkHero } from '../../components/modern';
 import { SocialLinks } from '../../components/Layout';
 import { Seo } from '../../components/Seo';
@@ -467,7 +467,7 @@ function Sermons({ items }: { items: SermonSummary[] }) {
               </span>
               <span className="mb-4 w-fit rounded-full bg-gold-400 px-3 py-1 font-display text-[0.6875rem] font-bold tracking-[0.14em] text-ink-950 uppercase">{t('latestMessage')}</span>
               <h3 className="font-display text-2xl font-semibold tracking-tight sm:text-4xl">{featured.title}</h3>
-              <p className="mt-3 text-sm text-white/70 sm:text-base">{[featured.scripture, speakerLine(featured.speaker), formatDate(featured.preachedOn)].filter(Boolean).join('  ·  ')}</p>
+              <p className="mt-3 text-sm text-white/70 sm:text-base">{[featured.scripture, speakerLine(featured.speaker), formatDate(featured.preachedOn), viewsText(featured.views)].filter(Boolean).join('  ·  ')}</p>
             </Link>
           </Reveal>
           <div className="flex min-w-0 flex-col gap-4 lg:col-span-5">
@@ -485,7 +485,7 @@ function Sermons({ items }: { items: SermonSummary[] }) {
                     <div className="min-w-0">
                       {s.category && <p className="text-[0.6875rem] font-semibold tracking-[0.14em] text-gold-400 uppercase">{s.category.name}</p>}
                       <h3 className="mt-1 font-display text-lg leading-snug font-semibold group-hover:text-gold-400">{s.title}</h3>
-                      <p className="mt-1 truncate text-sm text-white/55">{[speakerLine(s.speaker), formatDate(s.preachedOn)].filter(Boolean).join(' · ')}</p>
+                      <p className="mt-1 truncate text-sm text-white/55">{[speakerLine(s.speaker), formatDate(s.preachedOn), viewsText(s.views)].filter(Boolean).join(' · ')}</p>
                     </div>
                   </Link>
                 </Reveal>
@@ -627,7 +627,7 @@ function Campaigns({ items }: { items: CampaignSummary[] }) {
 function News({ items }: { items: NewsSummary[] }) {
   const { t } = useI18n();
   const [lead, ...others] = items;
-  const meta = (n: NewsSummary) => [n.category?.name, formatDate(n.publishAt ?? n.createdAt)].filter(Boolean).join(' · ');
+  const meta = (n: NewsSummary) => [n.category?.name, formatDate(n.publishAt ?? n.createdAt), viewsText(n.views)].filter(Boolean).join(' · ');
   return (
     <section className="py-20 sm:py-28">
       <div className="container-page">

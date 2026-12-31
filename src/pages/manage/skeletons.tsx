@@ -497,6 +497,7 @@ export function RouteSkeleton({ pathname }: { pathname: string }) {
       </div>
     );
     case 'classes': return <div className="space-y-6"><Header lines={2} /><WeekSkeleton /><Filter className="w-72" /><ClassListSkeleton /></div>;
+    case 'reach': return <div className="space-y-6"><Header action={false} lines={1} /><StatsSkeleton /><TableSkeleton columns={5} /></div>;
     case 'groups': return <div className="space-y-6"><Header lines={1} /><TableSkeleton columns={3} /></div>;
     case 'study': return <div className="space-y-6"><Header lines={1} /><Filter className="w-72" /><TableSkeleton columns={4} /></div>;
     case 'requests': return <div className="space-y-6"><Header action={false} lines={2}><div className="flex flex-wrap gap-2"><Filter className="w-72" /><Filter className="w-96" /></div></Header><RecordListSkeleton message /></div>;

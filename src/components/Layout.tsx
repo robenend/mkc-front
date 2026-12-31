@@ -5,6 +5,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { Lang, LANGUAGES, StringKey, useI18n, useT } from '../lib/i18n';
 import { isExternal, safeHref } from '../lib/safeUrl';
 import { prefetch } from '../lib/api';
+import { useSeen } from '../lib/reach';
 import { DEFAULT_LOGO, DEFAULT_LOGO_LIGHT, SiteLink, useLanguages, useSite } from '../lib/site';
 import { HeroProvider, useHeroIsDark } from './modern';
 import { Select } from './Select';
@@ -19,6 +20,9 @@ const NAV: { to: string; key: StringKey }[] = [
   { to: '/news', key: 'news' },
   { to: '/contact', key: 'contact' },
 ];
+
+/** As listed in the API's reach/reach.controller.ts. */
+const MAIN_PAGES = ['home', 'about', 'leadership', 'ministries', 'sermons', 'events', 'news', 'giving', 'contact', 'prayer', 'join', 'privacy'];
 
 /** The data each main page loads first (same addresses the pages request), for prefetching. */
 const PAGE_DATA: Record<string, string> = {
@@ -424,6 +428,9 @@ function PublicShell() {
   const heroIsDark = useHeroIsDark();
   const { t } = useI18n();
   const { pathname } = useLocation();
+  // The main pages are counted here; a sermon, event or article counts itself.
+  const page = pathname.split('/').filter(Boolean);
+  useSeen('Page', page.length > 1 ? null : MAIN_PAGES.includes(page[0] ?? 'home') ? page[0] ?? 'home' : null);
   // Block body: in current browsers scrollTo returns a Promise, which React would treat as a cleanup function.
   useEffect(() => {
     window.scrollTo(0, 0);

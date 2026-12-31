@@ -62,7 +62,7 @@ const HomeBones = () => (
     <div className="relative overflow-hidden rounded-[1.25rem] bg-card p-4">
       <B className="absolute top-3 -right-1 h-24 w-24" />
       <B className="mt-1 h-2.5 w-2/5" /><B className="mt-3 h-4.5 w-1/2" /><B className="mt-3 h-2.5 w-1/3" />
-      <div className="mt-5.5 flex items-center gap-3"><B className="h-12 w-24 !rounded-[0.9375rem]" /><B className="h-[5px] w-28" /></div>
+      <div className="mt-5.5 flex items-center gap-3"><B className="h-12 w-24 !rounded-[0.9375rem]" /><B className="h-1.5 w-28" /></div>
     </div>
     <ChurchBones />
   </Loading>
@@ -79,7 +79,7 @@ function ClassesBones() {
           <div key={i} className="relative overflow-hidden rounded-[1.25rem] bg-card p-3.5">
             <B className="absolute top-2 right-1 h-17 w-17" />
             <B className={`mt-1 h-4 ${W[i]}`} /><B className="mt-3 h-3 w-2/5" />
-            <div className="mt-8 flex items-center gap-2.5 pb-1"><B className="h-[5px] flex-1" /><B className="h-2.5 w-9" /></div>
+            <div className="mt-8 flex items-center gap-2.5 pb-1"><B className="h-1.5 flex-1" /><B className="h-2.5 w-9" /></div>
           </div>
         ))}
       </div>
@@ -94,7 +94,7 @@ export function ClassBones({ known, onBack }: { known?: Known; onBack: () => voi
       <div className={`relative flex min-h-30 flex-col justify-center overflow-hidden rounded-[1.25rem] p-4 ${known ? `c${known.colour} bg-c-bg` : 'bg-card'}`}>
         {known ? <Corner title={known.title} large /> : <B className="absolute top-3 -right-1 h-24 w-24" />}
         <div className="relative pr-24"><Title onBack={onBack}>{known?.title ?? <><B className="mt-1 h-4.5 w-full" /><B className="mt-2.5 h-4.5 w-3/5" /></>}</Title></div>
-        <div className="relative mt-4 flex h-4.5 items-center gap-2.5 pr-24"><div className="max-w-44 flex-1">{known ? <Bar on="class" percent={known.percent} label={known.title} /> : <B className="h-[5px]" />}</div></div>
+        <div className="relative mt-4 flex h-4.5 items-center gap-2.5 pr-24"><div className="max-w-44 flex-1">{known ? <Bar on="class" percent={known.percent} label={known.title} /> : <B className="h-1.5" />}</div></div>
       </div>
       <div className="flex gap-2">{times(Math.min(4, known?.weeks ?? 4), (i) => <span key={i} className="flex h-11 flex-1 items-center justify-center rounded-[0.8125rem] bg-card"><B className="h-3 w-3/5" /></span>)}</div>
       <div className="space-y-3">
@@ -118,7 +118,7 @@ export function ItemBones({ known, id, onBack }: { known?: Known; id: string; on
       <Title onBack={onBack} small={known?.title ?? <B className="mt-1 mb-2 h-2.5 w-3/5" />}>{step?.title ?? <B className="h-5 w-2/5" />}</Title>
       {quiz ? (
         <>
-          <div className="space-y-3"><B className="h-3 w-24" /><B className="h-[5px]" /></div>
+          <div className="space-y-3"><B className="h-3 w-24" /><B className="h-1.5" /></div>
           <B className="h-4.5 w-4/5" />
           <div className="space-y-3">{times(4, (i) => <div key={i} className="flex min-h-14 items-center gap-3 rounded-2xl bg-card px-3.5"><B className="h-8 w-8 shrink-0 !rounded-[0.625rem]" /><B className={`h-3.5 ${W[i]}`} /></div>)}</div>
         </>
@@ -184,7 +184,7 @@ function MeBones() {
       <div className="flex rounded-[1.25rem] bg-card p-4">{times(3, (i) => <span key={i} className="flex-1 space-y-2.5 py-0.5"><B className="h-5 w-7" /><B className="h-2.5 w-3/5" /></span>)}</div>
       <section className="space-y-2">
         <h2 className="text-[0.9375rem] font-semibold">{t('My classes')}</h2>
-        <div className="divide-y divide-line rounded-[1.25rem] bg-card px-3.5">{times(2, (i) => <div key={i} className="flex min-h-14 items-center gap-3 py-2"><B className="h-9 w-9 shrink-0 !rounded-xl" /><span className="flex-1"><B className={`h-3.5 ${W[i + 2]}`} /></span><B className="h-[5px] w-16" /><B className="h-2.5 w-10" /></div>)}</div>
+        <div className="divide-y divide-line rounded-[1.25rem] bg-card px-3.5">{times(2, (i) => <div key={i} className="flex min-h-14 items-center gap-3 py-2"><B className="h-9 w-9 shrink-0 !rounded-xl" /><span className="flex-1"><B className={`h-3.5 ${W[i + 2]}`} /></span><B className="h-1.5 w-16" /><B className="h-2.5 w-10" /></div>)}</div>
       </section>
       <section className="space-y-2">
         <B className="h-3.5 w-28" />

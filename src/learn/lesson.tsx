@@ -88,7 +88,7 @@ function Lesson({ item, onBack, onItem }: { item: Item; onBack: () => void; onIt
       <Title onBack={onBack} small={[item.classTitle, t('Week {n}', { n: item.week })].join(' · ')}>{item.title}</Title>
       {count > 1 && (
         <nav aria-label={t('Parts of this lesson')} className="flex gap-1.5">
-          {cards.map((_, i) => <button key={i} type="button" aria-label={t('Part {n} of {total}', { n: i + 1, total: count })} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)} className="flex h-6 flex-1 items-center"><span className={`h-1 w-full rounded-full transition-colors duration-300 ${i <= at ? 'bg-c-solid' : 'bg-track'}`} /></button>)}
+          {cards.map((_, i) => <button key={i} type="button" aria-label={t('Part {n} of {total}', { n: i + 1, total: count })} aria-current={i === at ? 'step' : undefined} onClick={() => go(i)} className="flex h-6 flex-1 items-center"><span className={`h-1 w-full rounded-full transition-colors duration-300 ${i <= at ? 'bg-progress' : 'bg-track'}`} /></button>)}
         </nav>
       )}
       <div key={at} {...swipe} className={`flex-1 space-y-4 ${motion}`}>

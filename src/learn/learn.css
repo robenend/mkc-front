@@ -16,6 +16,7 @@
   --color-tint: var(--tint);
   --color-good: var(--good);
   --color-goodtint: var(--goodtint);
+  --color-progress: var(--progress);
 }
 
 /* Used as they are, so each class's own values (.c0 to .c4) apply where they are set. */
@@ -29,14 +30,14 @@
 
 :root {
   --page: #f5f8fc; --card: #ffffff; --line: #e3eaf3; --text: #0b1b33; --soft: #52617a;
-  --accent: #c1123a; --tint: #fde8ed; --good: #0b6b4f; --goodtint: #ddf3ea; --track: #e6edf6; --bone: #e2e9f2; --bone-lit: #f0f4f9;
+  --accent: #c1123a; --tint: #fde8ed; --good: #0b6b4f; --goodtint: #ddf3ea; --progress: #0e9a63; --track: #e6edf6; --bone: #e2e9f2; --bone-lit: #f0f4f9;
   /* The strip under Telegram's floating buttons when the app fills the screen. */
   --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
 }
 :root.dark {
   color-scheme: dark;
   --page: #0c1626; --card: #16243a; --line: #24354f; --text: #eef3fa; --soft: #a4b4cb;
-  --accent: #ff8da0; --tint: #3a1a2a; --good: #a6e6cf; --goodtint: #124b3b; --track: #0f1c30; --bone: #22344f; --bone-lit: #2f4465;
+  --accent: #ff8da0; --tint: #3a1a2a; --good: #a6e6cf; --goodtint: #124b3b; --progress: #3ddc97; --track: #0f1c30; --bone: #22344f; --bone-lit: #2f4465;
 }
 
 /* Each class has one of five colours: ground, shape, drawing, text on the ground, and a strong tone under white text. */

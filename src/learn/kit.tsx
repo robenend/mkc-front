@@ -25,11 +25,11 @@ export const Icon = ({ name, size = 20 }: { name: keyof typeof PATHS; size?: num
   <svg width={size} height={size} viewBox="0 0 24 24" fill={name === 'play' ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0" aria-hidden><path d={PATHS[name]} /></svg>
 );
 
-/** How far along, in the colour of the class around it. */
+/** How far along. Always green, so it stands out on every class colour. */
 export function Bar({ percent, label, on = 'page' }: { percent: number; label: string; on?: 'page' | 'class' }) {
   return (
-    <div role="progressbar" aria-label={label} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100} className={`h-[5px] overflow-hidden rounded-full ${on === 'class' ? 'bg-card' : 'bg-track'}`}>
-      <div className={`h-full rounded-full transition-[width] duration-500 ${on === 'class' ? 'bg-c-fg' : 'bg-c-solid'}`} style={{ width: `${percent}%` }} />
+    <div role="progressbar" aria-label={label} aria-valuenow={Math.round(percent)} aria-valuemin={0} aria-valuemax={100} className={`h-1.5 overflow-hidden rounded-full ${on === 'class' ? 'bg-card' : 'bg-track'}`}>
+      <div className={`h-full rounded-full transition-[width] duration-500 bg-progress`} style={{ width: `${percent}%` }} />
     </div>
   );
 }

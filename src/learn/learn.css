@@ -29,14 +29,14 @@
 
 :root {
   --page: #f5f8fc; --card: #ffffff; --line: #e3eaf3; --text: #0b1b33; --soft: #52617a;
-  --accent: #c1123a; --tint: #fde8ed; --good: #0b6b4f; --goodtint: #ddf3ea; --track: #e6edf6;
+  --accent: #c1123a; --tint: #fde8ed; --good: #0b6b4f; --goodtint: #ddf3ea; --track: #e6edf6; --bone: #e2e9f2; --bone-lit: #f0f4f9;
   /* The strip under Telegram's floating buttons when the app fills the screen. */
   --top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
 }
 :root.dark {
   color-scheme: dark;
   --page: #0c1626; --card: #16243a; --line: #24354f; --text: #eef3fa; --soft: #a4b4cb;
-  --accent: #ff8da0; --tint: #3a1a2a; --good: #a6e6cf; --goodtint: #124b3b; --track: #0f1c30;
+  --accent: #ff8da0; --tint: #3a1a2a; --good: #a6e6cf; --goodtint: #124b3b; --track: #0f1c30; --bone: #22344f; --bone-lit: #2f4465;
 }
 
 /* Each class has one of five colours: ground, shape, drawing, text on the ground, and a strong tone under white text. */
@@ -77,17 +77,21 @@ body { background: var(--page); color: var(--text); font-size: 0.875rem; line-he
 @keyframes slide-in { from { opacity: 0; transform: translateX(var(--from)); } }
 
 .page { padding-top: calc(var(--top) + 1rem); }
-/* The class's coloured top reaches behind Telegram's buttons. */
-.class-head { margin-top: calc(-1 * (var(--top) + 1rem)); padding-top: calc(var(--top) + 1rem); }
-.top-strip { position: fixed; inset: 0 0 auto; z-index: 25; height: var(--top); background: color-mix(in srgb, var(--page) 82%, transparent); backdrop-filter: blur(12px); }
+.top-strip { position: fixed; inset: 0 0 auto; z-index: 25; height: var(--top); background: color-mix(in srgb, var(--page) 94%, transparent); backdrop-filter: blur(12px); }
 .menu { bottom: max(0.75rem, env(safe-area-inset-bottom), var(--tg-safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--card) 92%, transparent); backdrop-filter: blur(16px); box-shadow: 0 10px 28px rgb(11 27 51 / 0.14); }
 .dark .menu { box-shadow: 0 10px 28px rgb(0 0 0 / 0.45); }
 .shelf { scrollbar-width: none; }
 .shelf::-webkit-scrollbar { display: none; }
-.sheet { max-height: 85vh; }
+.sheet { max-height: 85vh; overscroll-behavior: contain; }
+/* A file over the whole screen, below Telegram's buttons. */
+.reader { padding-top: var(--top); }
 .sheet[open] { animation: sheet 0.28s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .sheet::backdrop { background: rgb(3 8 18 / 0.6); }
 @keyframes sheet { from { transform: translateY(100%); } }
+
+/* A soft block in place of words or a picture still loading (bones.tsx), with a light passing over it. */
+.bone { background: linear-gradient(100deg, var(--bone) 35%, var(--bone-lit) 50%, var(--bone) 65%) 0 0 / 300% 100%; animation: bone 1.5s linear infinite; }
+@keyframes bone { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
 .shake { animation: shake 0.35s; }
 @keyframes shake { 25% { transform: translateX(-6px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-3px); } }

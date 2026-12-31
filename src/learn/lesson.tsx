@@ -1,8 +1,10 @@
 import { TouchEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { parseVideo } from '../lib/video';
-import { call, ClassView, Item, LearnError, QuizResult } from './api';
-import { Bar, Bottom, Confetti, errorText, Icon, LessonText, Problem, ScoreRing, Title, useAct, useLoad, useText, Waiting } from './kit';
+import { call, ClassView, Item, LearnError, QuizResult, Me } from './api';
+import { ItemBones } from './bones';
+import { Bar, Bottom, Confetti, errorText, Icon, layers, LessonText, Problem, ScoreRing, Title, useAct, useLoad, useText } from './kit';
 import { Drawing } from './art';
+import { LessonFile, Passage } from './reader';
 import { applySize, buzz, openOutside, savedSize, SIZES, tick } from './telegram';
 
 /* -------------------------------------------------------------------------- lesson and quiz */
@@ -23,10 +25,10 @@ export function Video({ url, onPlay }: { url: string; onPlay?: () => void }) {
     ) : <iframe src={`${v.src}${v.src.includes('?') ? '&' : '?'}autoplay=1`} title={t('Watch the video')} allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowFullScreen className={shape} />;
 }
 
-export function ItemPage({ id, onBack, onItem }: { id: string; onBack: () => void; onItem: (id: string) => void }) {
+export function ItemPage({ id, known, onBack, onItem }: { id: string; known?: Me['classes'][number]; onBack: () => void; onItem: (id: string) => void }) {
   const { t } = useText();
   const { data, error, load } = useLoad<Item>(`/items/${id}`);
-  if (!data) return <><Title onBack={onBack}>{t('Lesson')}</Title>{error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />}</>;
+  if (!data) return error ? <><Title onBack={onBack}>{t('Lesson')}</Title><Problem error={errorText(error, t)} onRetry={() => void load()} /></> : <ItemBones known={known} id={id} onBack={onBack} />;
   return <div className={`c${data.colour} flex flex-1 flex-col gap-4`}>{data.kind === 'QUIZ' ? <Quiz item={data} onBack={onBack} onItem={onItem} onReload={load} /> : <Lesson item={data} onBack={onBack} onItem={onItem} />}</div>;
 }
 
@@ -51,7 +53,7 @@ function useSteps(count: number) {
   const start = useRef<{ x: number; y: number } | null>(null);
   useEffect(() => { window.scrollTo(0, 0); }, [at]);
   useEffect(() => {
-    const key = (e: KeyboardEvent) => { if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); };
+    const key = (e: KeyboardEvent) => { if (layers.length) return; if (e.key === 'ArrowRight') go(at + 1); if (e.key === 'ArrowLeft') go(at - 1); };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
   }, [at, go]);
@@ -91,10 +93,7 @@ function Lesson({ item, onBack, onItem }: { item: Item; onBack: () => void; onIt
       )}
       <div key={at} {...swipe} className={`flex-1 space-y-4 ${motion}`}>
         {at === 0 && item.passage && (
-          <section className="flex items-center gap-3 rounded-2xl bg-c-bg px-3.5 py-3">
-            <span className="text-c-fg"><Icon name="open" size={22} /></span>
-            <p><span className="block text-xs text-c-ink">{t('Read in your Bible')}</span><span className="block text-[0.9375rem] font-bold">{item.passage}</span></p>
-          </section>
+          <Passage item={item} />
         )}
         {at === 0 && item.videoUrl && <Video url={item.videoUrl} />}
         {card && (
@@ -105,7 +104,7 @@ function Lesson({ item, onBack, onItem }: { item: Item; onBack: () => void; onIt
           </article>
         )}
         {at === 0 && !item.videoUrl && <div className="flex h-40 items-center justify-center overflow-hidden rounded-[1.25rem] bg-c-bg"><span className="flex h-32 w-32 items-center justify-center rounded-full bg-c-mid"><Drawing title={item.title} className="h-20 w-20" /></span></div>}
-        {last && item.fileUrl && <button type="button" className="quiet-button press" onClick={() => openOutside(item.fileUrl!)}><Icon name="file" size={18} /> {t('Open the file')}</button>}
+        {last && item.fileUrl && <LessonFile url={item.fileUrl} title={item.title} />}
       </div>
       <Bottom>
         {error && <p role="alert" className="text-sm text-accent">{error}</p>}

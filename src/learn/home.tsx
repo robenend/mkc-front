@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { call, ChurchEvent, Me, NewsItem, Sermon } from './api';
 import { Corner, Tile } from './art';
+import { ChurchBones } from './bones';
 import { DateTile, eventTime } from './church';
 import { Connect } from './connect';
 import { Bar, Head, Icon, LanguageList, PageTitle, Problem, Sheet, Shelf, Tabs, useAct, useLoad, useText } from './kit';
@@ -44,7 +45,7 @@ function ContinueCard({ c }: { c: MyClass }) {
 export function Home({ me, lang, setLang, onConnected }: { me: Me; lang: Lang; setLang: (l: Lang) => void; onConnected: (me: Me) => void }) {
   const { t } = useText();
   const [choosing, setChoosing] = useState(false);
-  const { data: church } = useLoad<{ sermons: Sermon[]; events: ChurchEvent[]; news: NewsItem[] }>(`/public/home?lang=${lang}`, true);
+  const { data: church, error: noChurch } = useLoad<{ sermons: Sermon[]; events: ChurchEvent[]; news: NewsItem[] }>(`/public/home?lang=${lang}`, true);
   const current = me.classes.find(nextOf) ?? me.classes[0];
   // The newest news and sermons together.
   const fresh = [
@@ -76,6 +77,7 @@ export function Home({ me, lang, setLang, onConnected }: { me: Me; lang: Lang; s
         </Shelf>
       )}
       <OpenClasses me={me} title />
+      {!church && !noChurch && <ChurchBones />}
       {!!church?.events.length && (
         <Shelf title={t('Coming up')} action={<SeeAll to="/learn/events" />}>
           {church.events.map((e, i) => (

@@ -3,28 +3,7 @@ import type { PDFDocumentProxy } from 'pdfjs-dist';
 import { Spinner } from '../../components/feedback';
 import { MIcon } from './ManageLayout';
 import { useT } from '../../lib/i18n';
-
-/**
- * PDFs are drawn with PDF.js rather than the browser's own viewer, so they look the same everywhere
- * (phones don't show PDFs inside a page) and the grid can show a picture of the first page.
- * PDF.js is large, so it is only downloaded the first time a PDF is shown.
- */
-let pdfjsPromise: Promise<typeof import('pdfjs-dist')> | null = null;
-function loadPdfjs() {
-  pdfjsPromise ??= Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]).then(([lib, worker]) => {
-    lib.GlobalWorkerOptions.workerSrc = worker.default;
-    return lib;
-  });
-  return pdfjsPromise;
-}
-
-/** Opens a PDF. Call `close()` when done to free the worker's memory. */
-async function openPdf(url: string): Promise<{ doc: PDFDocumentProxy; close: () => void }> {
-  const lib = await loadPdfjs();
-  const task = lib.getDocument({ url });
-  const doc = await task.promise;
-  return { doc, close: () => void task.destroy() };
-}
+import { openPdf } from '../../lib/pdf';
 
 /** First pages already drawn, by file URL, so thumbnails don't redraw when the grid re-renders. */
 const thumbCache = new Map<string, string>();

@@ -7,6 +7,7 @@ import { api, qs, useApi } from '../../lib/api';
 import { useAuth } from '../../lib/auth';
 import { churchLocal } from '../../lib/churchTime';
 import { TFn, useT } from '../../lib/i18n';
+import { parseVideo } from '../../lib/video';
 import { Avatar } from './cells';
 import { Badge, BadgeTone, Segmented, TOOLBAR_SELECT } from './Classes';
 import { useConfirm } from './confirm';
@@ -16,6 +17,7 @@ import { MIcon } from './ManageLayout';
 import { TelegramLinkCard } from './People';
 import { LangTab, TranslationTabs } from './Translations';
 import { FormSkeleton, TableSkeleton } from './skeletons';
+import { VersesTab } from './Verses';
 
 /* ------------------------------------------------------------------ types */
 
@@ -35,7 +37,7 @@ interface Member {
 }
 interface Detail {
   id: string; title: string; description: string | null; imageUrl: string | null; status: Status; release: 'WEEKLY' | 'ANYTIME'; startsOn: string | null;
-  passPercent: number; access: Access; groups: Person[]; shareUrl: string | null; leader: Person | null; leaderId: string | null; outlineAt: string; openWeeks: number;
+  passPercent: number; access: Access; groups: Person[]; shareUrl: string | null; leader: Person | null; leaderId: string | null; outlineAt: string; openWeeks: number; versesToCheck: number;
   weeks: (Omit<Week, 'items' | 'key'> & { id: string; items: (Omit<Item, 'key'> & { id: string })[] })[];
   members: Member[]; canManage: boolean; telegramEnabled: boolean; appReady: boolean; sent?: number; added?: number;
 }
@@ -176,7 +178,7 @@ export function StudyNew() {
 
 /* ----------------------------------------------------------------- detail */
 
-type Tab = 'lessons' | 'students' | 'settings';
+type Tab = 'lessons' | 'verses' | 'students' | 'settings';
 
 export function StudyPage() {
   const { id } = useParams();
@@ -187,7 +189,7 @@ export function StudyPage() {
   const navigate = useNavigate();
   const action = useAction();
   const [params, setParams] = useSearchParams();
-  const tab = (['lessons', 'students', 'settings'].includes(params.get('tab') ?? '') ? params.get('tab') : 'lessons') as Tab;
+  const tab = (['lessons', 'verses', 'students', 'settings'].includes(params.get('tab') ?? '') ? params.get('tab') : 'lessons') as Tab;
   const { data: c, error, loading, setData } = useApi<Detail>(`/manage/study/${id}`);
   const [dirty, setDirty] = useState(false);
   const [langTab, setLangTab] = useState<LangTab>('original');
@@ -233,6 +235,7 @@ export function StudyPage() {
       <Tabs<Tab> label={t('Self-paced class')} value={tab} onChange={(v) => setParams({ tab: v }, { replace: true })}
         items={[
           { value: 'lessons', label: t('Lessons'), count: c.weeks.length, icon: 'courses' },
+          ...(canEdit ? [{ value: 'verses' as const, label: t('Bible verses'), count: c.versesToCheck || undefined, icon: 'check' }] : []),
           { value: 'students', label: t('Students'), count: students.length, icon: 'people' },
           ...(canEdit ? [{ value: 'settings' as const, label: t('Settings'), icon: 'settings' }] : []),
         ]} />
@@ -243,6 +246,8 @@ export function StudyPage() {
         </div>
         <div hidden={langTab !== 'original'}><LessonsEditor key={c.id} c={c} canEdit={canEdit} onSaved={setData} onDirty={setDirty} /></div>
       </div>
+      {/* Loaded again after the lessons are saved, for their new readings. */}
+      {tab === 'verses' && canEdit && <VersesTab key={c.outlineAt} classId={c.id} onLeft={(versesToCheck) => setData((now) => now && { ...now, versesToCheck })} />}
       {tab === 'students' && <Students c={c} canEdit={canEdit} setData={setData} />}
       {tab === 'settings' && canEdit && (
         <div className="space-y-6">
@@ -443,6 +448,7 @@ function ItemEditor({ item, onChange }: { item: Item; onChange: (i: Item) => voi
             <div>
               <label className="label" htmlFor={`${id}-passage`}>{t('Bible reading')}</label>
               <input id={`${id}-passage`} className="input" maxLength={200} value={item.passage ?? ''} onChange={(e) => set({ passage: e.target.value })} placeholder={t('e.g. Mark 1:1–20')} />
+              <p className="mt-1 text-xs text-slate-500">{t('Written like this, students can open the verses inside the lesson, once you approve them under “Bible verses”.')}</p>
             </div>
             <div className="sm:col-span-2">
               <label className="label" htmlFor={`${id}-body`}>{t('Lesson text')}</label>
@@ -452,6 +458,7 @@ function ItemEditor({ item, onChange }: { item: Item; onChange: (i: Item) => voi
             <div className="sm:col-span-2">
               <label className="label" htmlFor={`${id}-video`}>{t('Video link')}</label>
               <input id={`${id}-video`} type="url" className="input" value={item.videoUrl ?? ''} onChange={(e) => set({ videoUrl: e.target.value })} placeholder="https://youtube.com/…" />
+              {/^https?:\/\/\S+\.\S/i.test(item.videoUrl?.trim() ?? '') && !parseVideo(item.videoUrl) && <p role="status" className="mt-1 text-xs font-medium text-amber-700">{t('This link can’t play inside the lesson, so students would have to leave the app. Use a video on YouTube, Vimeo, Facebook, Google Drive, Dailymotion or TikTok, or an MP4 file.')}</p>}
             </div>
             <div className="sm:col-span-2"><FieldInput field={{ name: `file-${item.key}`, label: 'File to read or listen to', type: 'media' }} value={item.fileUrl} onChange={(x) => set({ fileUrl: x || null })} /></div>
           </>

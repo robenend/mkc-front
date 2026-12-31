@@ -1,4 +1,4 @@
-import { createContext, CSSProperties, ReactNode, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, CSSProperties, ReactNode, TouchEvent, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { call, LearnError } from './api';
 import { buzz } from './telegram';
 import { Lang, LANGS, T, translator } from './text';
@@ -79,19 +79,6 @@ export function Problem({ error, onRetry }: { error: string; onRetry?: () => voi
   );
 }
 
-export function Waiting() {
-  const { t } = useText();
-  const [slow, setSlow] = useState(false);
-  useEffect(() => { const x = setTimeout(() => setSlow(true), 5000); return () => clearTimeout(x); }, []);
-  return (
-    <div role="status" className="space-y-3">
-      <span className="sr-only">{t('Loading…')}</span>
-      {[28, 20, 20].map((h, i) => <div key={i} className="animate-pulse rounded-2xl bg-card" style={{ height: `${h / 4}rem` }} />)}
-      {slow && <p className="pt-2 text-center text-sm text-soft">{t('Starting up. This can take up to a minute the first time.')}</p>}
-    </div>
-  );
-}
-
 /** Answers already seen, so pages opened again show at once and refresh behind. Lessons are never kept: their state must be current. */
 const seen = new Map<string, unknown>();
 /** Loads an address, and again when it changes. `path` includes the language. */
@@ -160,12 +147,29 @@ export function Title({ onBack, small, children }: { onBack: () => void; small?:
   );
 }
 
+/** Panels and readers lying over the page. Telegram's back button closes the top one before it leaves the page (App.tsx). */
+export const layers: (() => void)[] = [];
+export function useLayer(open: boolean, onClose: () => void) {
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    if (!open) return;
+    const layer = () => close.current();
+    layers.push(layer);
+    return () => { layers.splice(layers.indexOf(layer), 1); };
+  }, [open]);
+}
+
+/** Swipes inside a panel belong to the panel, not to the lesson behind it. */
+export const ownTouches = { onTouchStart: (e: TouchEvent) => e.stopPropagation(), onTouchEnd: (e: TouchEvent) => e.stopPropagation() };
+
 /** A panel that slides up from the bottom. Closes on Escape and on a tap outside. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { if (open) ref.current?.showModal(); else ref.current?.close(); }, [open]);
+  useLayer(open, onClose);
   return (
-    <dialog ref={ref} aria-label={title} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }} className="sheet m-0 mx-auto mt-auto w-full max-w-xl rounded-t-3xl bg-card p-0 text-text">
+    <dialog ref={ref} {...ownTouches} aria-label={title} onClose={onClose} onClick={(e) => { if (e.target === ref.current) onClose(); }} className="sheet m-0 mx-auto mt-auto w-full max-w-xl rounded-t-3xl bg-card p-0 text-text">
       <div className="space-y-4 p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))]"><h2 className="text-base font-bold">{title}</h2>{children}</div>
     </dialog>
   );

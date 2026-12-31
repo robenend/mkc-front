@@ -4,7 +4,8 @@ import { seen, useSeen } from '../lib/reach';
 import { videoThumb } from '../lib/video';
 import { ChurchEvent, NewsItem, Sermon } from './api';
 import { Drawing } from './art';
-import { errorText, Icon, LessonText, PageTitle, Problem, Title, useLoad, useText, Waiting } from './kit';
+import { EventsBones, NewsBones, SermonsBones, StoryBones } from './bones';
+import { errorText, Icon, LessonText, PageTitle, Problem, Title, useLoad, useText } from './kit';
 import { Video } from './lesson';
 import { shortDate, T } from './text';
 
@@ -26,7 +27,8 @@ export function DateTile({ iso, small }: { iso: string; small?: boolean }) {
 /** A picture that gives way to a drawing when it is missing or does not load. */
 function Picture({ src, title, index }: { src: string | null; title: string; index: number }) {
   const [bad, setBad] = useState(false);
-  return src && !bad ? <img src={src} alt="" loading="lazy" onError={() => setBad(true)} className="absolute inset-0 h-full w-full object-cover" />
+  const [there, setThere] = useState(false);
+  return src && !bad ? <><img src={src} alt="" loading="lazy" onLoad={() => setThere(true)} onError={() => setBad(true)} className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ${there ? '' : 'opacity-0'}`} />{!there && <span aria-hidden className="bone absolute inset-0" />}</>
     : <span aria-hidden className={`c${index % 5} absolute inset-0 flex items-center justify-center bg-c-bg`}><Drawing title={title} index={index} className="h-[56%]" /></span>;
 }
 
@@ -35,10 +37,11 @@ const None = () => { const { t } = useText(); return <p className="rounded-2xl b
 export function SermonsPage() {
   const { t, lang } = useText();
   const { data, error, load } = useLoad<{ items: Sermon[] }>(`/public/sermons?lang=${lang}`, true);
+  if (!data && !error) return <SermonsBones />;
   return (
     <>
       <PageTitle>{t('Sermons')}</PageTitle>
-      {!data ? (error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />) : !data.items.length ? <None /> : (
+      {!data ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : !data.items.length ? <None /> : (
         <div className="space-y-4.5">
           {data.items.map((s, i) => (
             <Link key={s.id} to={`/learn/sermons/${s.slug}`} className="press block">
@@ -58,7 +61,7 @@ export function SermonPage({ onBack }: { onBack: () => void }) {
   const { slug = '' } = useParams();
   const { data: s, error, load } = useLoad<Sermon>(`/public/sermons/${encodeURIComponent(slug)}?lang=${lang}`, true);
   useSeen('Sermon', s?.id, true);
-  if (!s) return <><Title onBack={onBack}>{t('Sermons')}</Title>{error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />}</>;
+  if (!s) return error ? <><Title onBack={onBack}>{t('Sermons')}</Title><Problem error={errorText(error, t)} onRetry={() => void load()} /></> : <StoryBones onBack={onBack} />;
   return (
     <>
       <Title onBack={onBack} small={line(s.speaker?.name, shortDate(s.preachedOn, lang), viewsText(t, s.views))}>{s.title}</Title>
@@ -70,15 +73,22 @@ export function SermonPage({ onBack }: { onBack: () => void }) {
   );
 }
 
+/** The page's name and the way to the events. */
+export function NewsHead() {
+  const { t } = useText();
+  return <div className="flex items-center justify-between"><PageTitle>{t('News')}</PageTitle><Link to="/learn/events" className="press flex min-h-11 items-center gap-1.5 rounded-[0.875rem] bg-card px-3.5 text-[0.8125rem] font-semibold"><Icon name="calendar" size={16} /> {t('Events')}</Link></div>;
+}
+
 export function NewsList() {
   const { t, lang } = useText();
   const { data, error, load } = useLoad<{ items: NewsItem[] }>(`/public/news?lang=${lang}`, true);
   const [lead, ...rest] = data?.items ?? [];
   const about = (n: NewsItem) => line(shortDate(n.publishAt ?? n.createdAt, lang), viewsText(t, n.views));
+  if (!data && !error) return <NewsBones head={<NewsHead />} />;
   return (
     <>
-      <div className="flex items-center justify-between"><PageTitle>{t('News')}</PageTitle><Link to="/learn/events" className="press flex min-h-11 items-center gap-1.5 rounded-[0.875rem] bg-card px-3.5 text-[0.8125rem] font-semibold"><Icon name="calendar" size={16} /> {t('Events')}</Link></div>
-      {!data ? (error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />) : !lead ? <None /> : (
+      <NewsHead />
+      {!data ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : !lead ? <None /> : (
         <>
           <Link to={`/learn/news/${lead.slug}`} className="press block overflow-hidden rounded-[1.25rem] bg-card">
             <span className="relative block aspect-[2.1]"><Picture src={lead.imageUrl} title={lead.title} index={3} /></span>
@@ -105,7 +115,7 @@ export function NewsPage({ onBack }: { onBack: () => void }) {
   const { slug = '' } = useParams();
   const { data: n, error, load } = useLoad<NewsItem>(`/public/news/${encodeURIComponent(slug)}?lang=${lang}`, true);
   useSeen('NewsPost', n?.id, true);
-  if (!n) return <><Title onBack={onBack}>{t('News')}</Title>{error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />}</>;
+  if (!n) return error ? <><Title onBack={onBack}>{t('News')}</Title><Problem error={errorText(error, t)} onRetry={() => void load()} /></> : <StoryBones onBack={onBack} />;
   return (
     <>
       <Title onBack={onBack} small={line(shortDate(n.publishAt ?? n.createdAt, lang), viewsText(t, n.views))}>{n.title}</Title>
@@ -118,10 +128,11 @@ export function NewsPage({ onBack }: { onBack: () => void }) {
 export function EventsPage({ onBack }: { onBack: () => void }) {
   const { t, lang } = useText();
   const { data, error, load } = useLoad<{ items: ChurchEvent[] }>(`/public/events?lang=${lang}`, true);
+  if (!data && !error) return <EventsBones onBack={onBack} />;
   return (
     <>
       <Title onBack={onBack} small={t('What is coming up at church')}>{t('Events')}</Title>
-      {!data ? (error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />) : !data.items.length ? <None />
+      {!data ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : !data.items.length ? <None />
         : <div className="space-y-2.5">{data.items.map((e, i) => <EventCard key={e.id} event={e} index={i} />)}</div>}
     </>
   );

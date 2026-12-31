@@ -2,11 +2,12 @@ import { ReactNode, useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate, useParams } from 'react-router';
 import { askIn, call, LearnError, Me } from './api';
 import { useSeen } from '../lib/reach';
-import { EventsPage, NewsList, NewsPage, SermonPage, SermonsPage } from './church';
+import { PageBones } from './bones';
+import { EventsPage, NewsHead, NewsList, NewsPage, SermonPage, SermonsPage } from './church';
 import { ClassPage } from './classpage';
 import { Connect } from './connect';
 import { ClassesPage, Home } from './home';
-import { errorText, Icon, LANG_KEY, LangContext, Problem, savedLang, useText, Waiting } from './kit';
+import { errorText, Icon, LANG_KEY, LangContext, layers, Problem, savedLang, useText } from './kit';
 import { ItemPage } from './lesson';
 import { MePage } from './mepage';
 import { initData, supports, tick, webApp, whenReady } from './telegram';
@@ -57,7 +58,7 @@ export function App() {
     try { localStorage.setItem(LANG_KEY, l); } catch { /* storage blocked */ }
     setLangState(l);
   };
-  const back = useCallback(() => void navigate(up), [navigate, up]);
+  const back = useCallback(() => { const top = layers.at(-1); if (top) top(); else void navigate(up); }, [navigate, up]);
   // Telegram's own back button (and Android's) goes back inside the app.
   useEffect(() => {
     let button: NonNullable<ReturnType<typeof webApp>>['BackButton'];
@@ -71,11 +72,13 @@ export function App() {
     return () => { live = false; button?.offClick(back); };
   }, [pathname, back]);
 
+  const loading = signedIn && !me && !error;
+  const bar = (!!me || loading) && menu;
   let body: ReactNode;
   if (!signedIn || error?.status === 401) {
     body = <section className="my-auto space-y-3 text-center"><h1 className="text-lg font-bold">{t('Open this in Telegram')}</h1><p className="text-soft">{t('Go to the church bot and send /learn, then press the button.')}</p></section>;
   } else if (error?.code === 'NOT_CONNECTED') body = <Connect onConnected={(m) => { setError(undefined); setMe(m); }} />;
-  else if (!me) body = error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />;
+  else if (!me) body = error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <PageBones parts={parts} onBack={back} newsHead={<NewsHead />} />;
   else {
     body = (
       <Routes>
@@ -87,8 +90,8 @@ export function App() {
         <Route path="/learn/news/:slug" element={<NewsPage onBack={back} />} />
         <Route path="/learn/events" element={<EventsPage onBack={back} />} />
         <Route path="/learn/me" element={<MePage me={me} lang={lang} setLang={setLang} onConnected={setMe} />} />
-        <Route path="/learn/:classId" element={<ClassRoute onBack={back} />} />
-        <Route path="/learn/:classId/:itemId" element={<ItemRoute onBack={back} />} />
+        <Route path="/learn/:classId" element={<ClassRoute me={me} onBack={back} />} />
+        <Route path="/learn/:classId/:itemId" element={<ItemRoute me={me} onBack={back} />} />
         <Route path="*" element={<Navigate to="/learn" replace />} />
       </Routes>
     );
@@ -96,16 +99,16 @@ export function App() {
   return (
     <LangContext.Provider value={{ lang, t, nativeBack }}>
       <div aria-hidden className="top-strip" />
-      <main key={me ? pathname : 'start'} className={`page mx-auto flex min-h-screen w-full max-w-xl flex-col gap-4.5 overflow-x-clip px-4 ${me && menu ? 'pb-32' : ''}`}>{body}{!(me && menu) && <div className="h-1 shrink-0" />}</main>
-      {me && menu && <Menu me={me} at={tab ? parts[0] ?? '' : CHURCH.includes(parts[0]) ? (parts[0] === 'events' ? 'news' : parts[0]) : 'classes'} />}
+      <main key={pathname} className={`page mx-auto flex min-h-screen w-full max-w-xl flex-col gap-4.5 overflow-x-clip px-4 ${bar ? 'pb-32' : ''}`}>{body}{!bar && <div className="h-1 shrink-0" />}</main>
+      {bar && <Menu me={me} at={tab ? parts[0] ?? '' : CHURCH.includes(parts[0]) ? (parts[0] === 'events' ? 'news' : parts[0]) : 'classes'} />}
     </LangContext.Provider>
   );
 }
 
 /** The menu at the bottom. Classes are in the middle, and open at once for someone who has only one. */
-function Menu({ me, at }: { me: Me; at: string }) {
+function Menu({ me, at }: { me?: Me; at: string }) {
   const { t } = useText();
-  const only = me.classes.length === 1 && !me.open.length ? me.classes[0].id : 'classes';
+  const only = me?.classes.length === 1 && !me.open.length ? me.classes[0].id : 'classes';
   const items = [
     { key: '', to: '/learn', icon: 'home', label: t('Home') }, { key: 'sermons', to: '/learn/sermons', icon: 'mic', label: t('Sermons') },
     { key: 'classes', to: `/learn/${only}`, icon: 'open', label: t('Learn') },
@@ -127,15 +130,15 @@ function Menu({ me, at }: { me: Me; at: string }) {
   );
 }
 
-function ClassRoute({ onBack }: { onBack: () => void }) {
+function ClassRoute({ me, onBack }: { me: Me; onBack: () => void }) {
   const { classId = '' } = useParams();
   const navigate = useNavigate();
-  return <ClassPage id={classId} onBack={onBack} onItem={(id) => void navigate(`/learn/${classId}/${id}`)} />;
+  return <ClassPage id={classId} known={me.classes.find((c) => c.id === classId)} onBack={onBack} onItem={(id) => void navigate(`/learn/${classId}/${id}`)} />;
 }
 
-function ItemRoute({ onBack }: { onBack: () => void }) {
+function ItemRoute({ me, onBack }: { me: Me; onBack: () => void }) {
   const { classId = '', itemId = '' } = useParams();
   const navigate = useNavigate();
   // The next lesson takes this one's place, so going back always leads to the class.
-  return <ItemPage id={itemId} onBack={onBack} onItem={(id) => void navigate(`/learn/${classId}/${id}`, { replace: true })} />;
+  return <ItemPage id={itemId} known={me.classes.find((c) => c.id === classId)} onBack={onBack} onItem={(id) => void navigate(`/learn/${classId}/${id}`, { replace: true })} />;
 }

@@ -18,9 +18,12 @@ export interface ClassView {
 }
 export interface Item {
   id: string; classId: string; classTitle: string; week: number; colour: number; kind: Kind; title: string; passage: string | null; body: string | null; videoUrl: string | null; fileUrl: string | null;
+  /** The reading can be opened inside the lesson. */
+  verses?: boolean;
   done: boolean; closed: boolean; bestScore: number | null; attempts: number; passPercent: number;
   questions: { id: string; text: string; options: string[]; answer?: number; explanation?: string | null }[];
 }
+export interface Verses { parts: { title: string; verses: { n: string; text: string }[] }[]; name: string; notice: string }
 export interface QuizResult {
   passed: boolean; score: number; correct: number; total: number;
   questions: { id: string; right: boolean; answer?: number; explanation?: string | null }[];

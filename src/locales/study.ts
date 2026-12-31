@@ -7,6 +7,19 @@ import type { LocaleModule } from '../lib/i18n';
 type Row = [en: string, am: string, om: string];
 
 const rows: Row[] = [
+  ['Written like this, students can open the verses inside the lesson, once you approve them under “Bible verses”.', 'እንዲህ ከተጻፈ፣ “የመጽሐፍ ቅዱስ ጥቅሶች” በሚለው ስር ካጸደቋቸው በኋላ ተማሪዎች ጥቅሶቹን በትምህርቱ ውስጥ መክፈት ይችላሉ።', 'Yoo akkana barreeffame, erga “Lakkoofsota Macaafa Qulqulluu” jalatti mirkaneessitanii booda barattoonni barnoota keessatti banuu danda’u.'],
+  ['Bible verses', 'የመጽሐፍ ቅዱስ ጥቅሶች', 'Lakkoofsota Macaafa Qulqulluu'],
+  ['No Bible readings yet', 'እስካሁን የመጽሐፍ ቅዱስ ንባብ የለም', 'Ammaaf dubbisni Macaafa Qulqulluu hin jiru'],
+  ['Add a reading such as Mark 1:1–20 to a lesson and save. Its verses then appear here.', 'እንደ ማርቆስ 1:1–20 ያለ ንባብ ወደ ትምህርት ይጨምሩና ያስቀምጡ። ከዚያ ጥቅሶቹ እዚህ ይታያሉ።', 'Dubbisa akka Maarqos 1:1–20 barnootatti dabalaatii olkaa’aa. Sana booda lakkoofsonni isaa asitti mul’atu.'],
+  ['Compare each text with your printed Bible. Students can open it inside the lesson once you approve it; until then the lesson only names the reading.', 'እያንዳንዱን ጽሑፍ ከታተመው መጽሐፍ ቅዱስዎ ጋር ያወዳድሩ። ካጸደቁት በኋላ ተማሪዎች በትምህርቱ ውስጥ መክፈት ይችላሉ፤ እስከዚያ ትምህርቱ የንባቡን ስም ብቻ ያሳያል።', 'Barreeffama tokkoon tokkoon isaa Macaafa Qulqulluu keessan maxxanfame waliin madaalaa. Erga mirkaneessitanii booda barattoonni barnoota keessatti banuu danda’u; hanga sanaatti barnoonni maqaa dubbisaa qofa agarsiisa.'],
+  ['Approve all {n}', 'ሁሉንም {n} አጽድቅ', 'Hunda {n} mirkaneessi'],
+  ['Hide', 'ደብቅ', 'Dhoksi'],
+  ['To check', 'የሚታይ', 'Kan ilaalamu'],
+  ['Students can now open this text', 'ተማሪዎች አሁን ይህን ጽሑፍ መክፈት ይችላሉ', 'Barattoonni amma barreeffama kana banuu danda’u'],
+  ['Students can now open these texts', 'ተማሪዎች አሁን እነዚህን ጽሑፎች መክፈት ይችላሉ', 'Barattoonni amma barreeffamoota kana banuu danda’u'],
+  ['Hidden from students', 'ከተማሪዎች ተደብቋል', 'Barattoota jalaa dhokfameera'],
+  ['This text could not be loaded.', 'ይህን ጽሑፍ መጫን አልተቻለም።', 'Barreeffamni kun fe’amuu hin dandeenye.'],
+  ['This link can’t play inside the lesson, so students would have to leave the app. Use a video on YouTube, Vimeo, Facebook, Google Drive, Dailymotion or TikTok, or an MP4 file.', 'ይህ ሊንክ በትምህርቱ ውስጥ መጫወት ስለማይችል ተማሪዎች ከመተግበሪያው መውጣት ይኖርባቸዋል። በYouTube፣ Vimeo፣ Facebook፣ Google Drive፣ Dailymotion ወይም TikTok ያለ ቪዲዮ ወይም የMP4 ፋይል ይጠቀሙ።', 'Liinkiin kun barnoota keessatti taphatamuu waan hin dandeenyeef barattoonni appii keessaa bahuu qabu. Viidiyoo YouTube, Vimeo, Facebook, Google Drive, Dailymotion ykn TikTok irra jiru, ykn faayilii MP4 fayyadamaa.'],
   ['Self-paced classes', 'በራስ ፍጥነት የሚወሰዱ ክፍሎች', 'Kutaalee saffisa ofiitiin barataman'],
   ['Self-paced class', 'በራስ ፍጥነት የሚወሰድ ክፍል', 'Kutaa saffisa ofiitiin baratamu'],
   ['New self-paced class', 'አዲስ በራስ ፍጥነት የሚወሰድ ክፍል', 'Kutaa haaraa saffisa ofiitiin baratamu'],

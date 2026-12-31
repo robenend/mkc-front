@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router';
-import { ClassView, ItemRow } from './api';
+import { ClassView, ItemRow, Me } from './api';
 import { Corner, Tile } from './art';
-import { Bar, Confetti, errorText, Icon, Problem, Title, useLoad, useText, Waiting } from './kit';
+import { ClassBones } from './bones';
+import { Bar, Confetti, errorText, Icon, Problem, Title, useLoad, useText } from './kit';
 import { buzz, tick } from './telegram';
 import { shortDate } from './text';
 
@@ -22,7 +23,7 @@ function Step({ item, next, shaking, onTap }: { item: ItemRow; next: boolean; sh
 }
 
 /** A class: how far they are, the weeks to choose from, and that week's lessons. */
-export function ClassPage({ id, onBack, onItem }: { id: string; onBack: () => void; onItem: (id: string) => void }) {
+export function ClassPage({ id, known, onBack, onItem }: { id: string; known?: Me['classes'][number]; onBack: () => void; onItem: (id: string) => void }) {
   const { t, lang } = useText();
   const { data: c, error, load } = useLoad<ClassView>(`/classes/${id}?lang=${lang}`, true);
   const [chosen, setChosen] = useState<number | null>(null);
@@ -35,7 +36,7 @@ export function ClassPage({ id, onBack, onItem }: { id: string; onBack: () => vo
   useEffect(() => { const el = chips.current?.children[week] as HTMLElement | undefined; if (el) chips.current!.scrollTo({ left: el.offsetLeft - 120, behavior: 'smooth' }); }, [week, c?.id]);
   // A shared link to a class they have not joined yet: the classes page offers it.
   if (error?.status === 404) return <Navigate to="/learn/classes" replace state={{ shared: id }} />;
-  if (!c) return <><Title onBack={onBack}>{t('Classes')}</Title>{error ? <Problem error={errorText(error, t)} onRetry={() => void load()} /> : <Waiting />}</>;
+  if (!c) return error ? <><Title onBack={onBack}>{t('Classes')}</Title><Problem error={errorText(error, t)} onRetry={() => void load()} /></> : <ClassBones known={known} onBack={onBack} />;
   const coming = c.weeks.find((w) => !w.started);
   const finished = c.total > 0 && c.finished === c.total;
   const w = c.weeks[week];
@@ -44,12 +45,12 @@ export function ClassPage({ id, onBack, onItem }: { id: string; onBack: () => vo
   const news = finished ? t('Well done. You can open any lesson again.') : c.closed ? t('This class has ended') : !c.nextId && coming?.opensAt ? t('The next week opens {date}.', { date: shortDate(coming.opensAt, lang) }) : '';
   return (
     <div className={`c${c.colour} contents`}>
-      <header className="class-head relative -mx-4 overflow-hidden rounded-b-3xl bg-c-bg px-4 pb-4.5">
+      <header className="relative flex min-h-30 flex-col justify-center overflow-hidden rounded-[1.25rem] bg-c-bg p-4">
         {finished && <Confetti />}
         <Corner title={c.title} large />
-        <div className="relative space-y-3.5 pr-24"><Title onBack={onBack} small={c.leader ? t('Led by {name}', { name: c.leader }) : undefined}>{c.title}</Title></div>
-        <div className="relative mt-4 flex items-center gap-2.5"><div className="w-44"><Bar on="class" percent={c.percent} label={c.title} /></div><p className="text-xs font-semibold text-c-ink tabular-nums">{finished ? t('Finished') : t('{done} of {total} done', { done: c.finished, total: c.total })}</p></div>
-        {news && <p className="relative mt-2.5 text-[0.8125rem] text-c-ink">{news}</p>}
+        <div className="relative pr-24"><Title onBack={onBack} small={c.leader ? t('Led by {name}', { name: c.leader }) : undefined}>{c.title}</Title></div>
+        <div className="relative mt-4 flex items-center gap-2.5 pr-24"><div className="max-w-44 min-w-12 flex-1"><Bar on="class" percent={c.percent} label={c.title} /></div><p className="shrink-0 text-xs font-semibold text-c-ink tabular-nums">{finished ? t('Finished') : t('{done} of {total} done', { done: c.finished, total: c.total })}</p></div>
+        {news && <p className="relative mt-2.5 pr-24 text-[0.8125rem] text-c-ink">{news}</p>}
       </header>
       {c.finished === 0 && c.description && <p className="text-[0.8125rem] whitespace-pre-line text-soft">{c.description}</p>}
 
